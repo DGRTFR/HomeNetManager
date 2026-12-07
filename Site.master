@@ -39,7 +39,7 @@
     <div class="wd-titlebar">
         <svg class="wd-ico16"><use href="#i-app"/></svg>
         <span class="wd-title"><%: AppConfig.AppTitle %> - <%: Page.Title %></span>
-        <span class="wd-user"><%: UserName %></span>
+        <span class="wd-user">Connecté : <b><%: UserName %></b></span>
         <span class="wd-winbtns"><i>&#8211;</i><i>&#9633;</i><i class="x">&#215;</i></span>
     </div>
 
@@ -69,6 +69,7 @@
                 <div class="wd-rgroup-items">
                     <asp:LinkButton ID="btnRefresh" runat="server" CssClass="wd-rb" OnClick="btnRefresh_Click" ToolTip="Vider le cache et relire toutes les sources (F5)"><svg><use href="#i-refresh"/></svg><span>Actualiser<br />&nbsp;</span></asp:LinkButton>
                     <a class="wd-rb<%= Active("Parametres") %>" href="<%= ResolveUrl("~/Parametres.aspx") %>"><svg><use href="#i-settings"/></svg><span>Paramètres<br />&nbsp;</span></a>
+                    <a class="wd-rb" href="<%= ResolveUrl("~/Login.aspx?logout=1") %>" title="Fermer la session"><svg><use href="#i-power"/></svg><span>Déconnexion<br />&nbsp;</span></a>
                 </div>
                 <div class="wd-rgroup-label">Système</div>
             </div>

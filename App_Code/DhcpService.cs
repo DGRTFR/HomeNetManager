@@ -51,7 +51,7 @@ public static class DhcpService
             ps.AddCommand("Import-Module").AddParameter("Name", "DhcpServer").AddParameter("ErrorAction", "Stop");
             ps.AddStatement();
             ps.AddCommand(command);
-            ps.AddParameter("ComputerName", AppConfig.DhcpServer);
+            if (!IsLocalServer) ps.AddParameter("ComputerName", AppConfig.DhcpServer);
             for (int i = 0; i + 1 < args.Length; i += 2)
             {
                 string name = (string)args[i];
@@ -72,12 +72,37 @@ public static class DhcpService
             }
             catch (RuntimeException ex)
             {
-                throw new InvalidOperationException(command + " : " + ex.Message, ex);
+                throw new InvalidOperationException(command + " : " + (ex.ErrorRecord != null ? Describe(ex.ErrorRecord) : ex.Message), ex);
             }
             if (ps.HadErrors && ps.Streams.Error.Count > 0)
-                throw new InvalidOperationException(command + " : " + string.Join(" ; ", ps.Streams.Error.Select(e => e.ToString()).ToArray()));
+                throw new InvalidOperationException(command + " : " + string.Join(" ; ", ps.Streams.Error.Select(Describe).ToArray()));
             return result;
         }
+    }
+
+    static bool IsLocalServer
+    {
+        get
+        {
+            string s = (AppConfig.DhcpServer ?? "").Trim();
+            if (s.Length == 0 || s == "." || s.Equals("localhost", StringComparison.OrdinalIgnoreCase) || s == "127.0.0.1") return true;
+            string host = s.Split('.')[0];
+            return host.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    static string Describe(ErrorRecord e)
+    {
+        List<string> parts = new List<string>();
+        parts.Add(e.ToString());
+        Exception inner = e.Exception != null ? e.Exception.InnerException : null;
+        while (inner != null)
+        {
+            if (!parts.Contains(inner.Message)) parts.Add(inner.Message);
+            inner = inner.InnerException;
+        }
+        if (e.CategoryInfo != null && e.CategoryInfo.Reason != null) parts.Add("[" + e.CategoryInfo.Reason + "]");
+        return string.Join(" → ", parts.ToArray());
     }
 
     static object Raw(PSObject o, string name)
@@ -260,6 +285,6 @@ public static class DhcpService
     public static string Test()
     {
         List<DhcpScope> s = GetScopes();
-        return s.Count + " étendue(s) sur " + AppConfig.DhcpServer;
+        return s.Count + " étendue(s) sur " + AppConfig.DhcpServer + (IsLocalServer ? " (local)" : "") + ", identité " + System.Security.Principal.WindowsIdentity.GetCurrent().Name;
     }
 }

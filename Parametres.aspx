@@ -52,5 +52,21 @@
             <p class="wd-note">Le compte du pool d'applications IIS (<b><%= H(System.Security.Principal.WindowsIdentity.GetCurrent().Name) %></b>) est celui qui interroge le serveur DHCP.</p>
         </div>
     </div>
+    <div class="wd-window">
+        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-settings"/></svg>Compte de connexion<span class="right"><%= H(AuthStore.UserName) %></span></div>
+        <asp:Panel runat="server" CssClass="wd-window-body" DefaultButton="btnChangePwd">
+            <div class="wd-form">
+                <label for="txtPwdCurrent">Mot de passe actuel</label>
+                <asp:TextBox ID="txtPwdCurrent" runat="server" TextMode="Password" autocomplete="current-password" />
+                <label for="txtPwdNew">Nouveau mot de passe</label>
+                <asp:TextBox ID="txtPwdNew" runat="server" TextMode="Password" autocomplete="new-password" />
+                <label for="txtPwdNew2">Confirmation</label>
+                <asp:TextBox ID="txtPwdNew2" runat="server" TextMode="Password" autocomplete="new-password" />
+            </div>
+            <div class="wd-buttons">
+                <asp:LinkButton ID="btnChangePwd" runat="server" CssClass="wd-btn primary" OnClick="ChangePassword_Click"><svg><use href="#i-save"/></svg>Changer le mot de passe</asp:LinkButton>
+            </div>
+        </asp:Panel>
+    </div>
 </div>
 </asp:Content>

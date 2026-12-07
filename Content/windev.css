@@ -451,3 +451,15 @@ a.wd-tile:hover { border-color: #e6b94a; background: linear-gradient(#fffdf5, #f
 
 .wd-empty { padding: 24px; text-align: center; color: var(--wd-muted); }
 .wd-note { font-size: 12px; color: var(--wd-muted); margin-top: 6px; }
+
+.wd-login-body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: radial-gradient(circle at 50% 30%, #e6edf5, #bfcbd9); }
+.wd-login-form { height: auto; width: 100%; display: flex; justify-content: center; padding: 20px; }
+.wd-dialog { width: 460px; max-width: 100%; background: var(--wd-window); border: 1px solid #0f2f57; border-radius: 4px 4px 0 0; box-shadow: 0 10px 34px rgba(20, 40, 70, .35); overflow: hidden; }
+.wd-dialog .wd-titlebar { padding-right: 0; }
+.wd-dialog-body { display: flex; gap: 16px; padding: 18px 18px 14px; }
+.wd-dialog-icon { width: 48px; height: 48px; flex: none; }
+.wd-dialog-content { flex: 1; min-width: 0; }
+.wd-dialog-intro { margin: 0 0 12px; color: var(--wd-text); }
+.wd-dialog .wd-msg { margin: 0 0 12px; }
+.wd-form-login { grid-template-columns: 110px minmax(0, 1fr); }
+.wd-dialog-buttons { justify-content: flex-end; border-top: 1px solid var(--wd-border-light); padding-top: 12px; margin-top: 14px; }

@@ -37,6 +37,11 @@ public partial class ParametresPage : BasePage
         };
     }
 
+    protected void ChangePassword_Click(object sender, EventArgs e)
+    {
+        Act(delegate { AuthStore.ChangePassword(txtPwdCurrent.Text, txtPwdNew.Text, txtPwdNew2.Text); }, "Mot de passe modifié");
+    }
+
     protected void Backup_Click(object sender, EventArgs e)
     {
         string path = AppConfig.DataFile;
