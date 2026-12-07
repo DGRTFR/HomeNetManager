@@ -1,0 +1,7 @@
+App_Data/*.xml
+App_Data/*.bak
+App_Data/*.tmp
+bin/
+obj/
+.vs/
+*.user

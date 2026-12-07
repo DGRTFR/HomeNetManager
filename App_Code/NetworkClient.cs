@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public class NetworkClient
+{
+    public string Mac { get; set; }
+    public string Ip { get; set; }
+    public string HostName { get; set; }
+
+    public DhcpLease Lease { get; set; }
+    public DhcpReservation Reservation { get; set; }
+    public AgClient AdGuard { get; set; }
+    public string AdGuardAutoName { get; set; }
+    public long DnsQueries { get; set; }
+    public bool DnsBlocked { get; set; }
+    public LbDevice Livebox { get; set; }
+    public ClientInfo Info { get; set; }
+
+    public NetworkClient() { Mac = ""; Ip = ""; HostName = ""; }
+
+    public string DisplayName
+    {
+        get
+        {
+            if (Info != null && !string.IsNullOrEmpty(Info.FriendlyName)) return Info.FriendlyName;
+            if (AdGuard != null && !string.IsNullOrEmpty(AdGuard.Name)) return AdGuard.Name;
+            if (Reservation != null && !string.IsNullOrEmpty(Reservation.Name) && !NetTools.IsMac(Reservation.Name)) return Reservation.Name;
+            if (Livebox != null && !string.IsNullOrEmpty(Livebox.Name) && !NetTools.IsMac(Livebox.Name)) return Livebox.Name;
+            if (!string.IsNullOrEmpty(HostName)) return HostName;
+            if (!string.IsNullOrEmpty(AdGuardAutoName)) return AdGuardAutoName;
+            return "(sans nom)";
+        }
+    }
+
+    public bool Online
+    {
+        get
+        {
+            if (Livebox != null) return Livebox.Active;
+            return Lease != null && Lease.IsActive && (!Lease.Expiry.HasValue || Lease.Expiry.Value > DateTime.Now);
+        }
+    }
+
+    public bool Approved { get { return Info != null && Info.Approved; } }
+    public string Category { get { return Info != null ? Info.Category ?? "" : ""; } }
+    public string Owner { get { return Info != null ? Info.Owner ?? "" : ""; } }
+    public string Location { get { return Info != null ? Info.Location ?? "" : ""; } }
+
+    public string Connection
+    {
+        get
+        {
+            if (Livebox == null) return "";
+            return Livebox.Wifi ? "Wi-Fi" : "Ethernet";
+        }
+    }
+
+    public string Sources
+    {
+        get
+        {
+            List<string> s = new List<string>();
+            if (Lease != null || Reservation != null) s.Add("DHCP");
+            if (AdGuard != null || !string.IsNullOrEmpty(AdGuardAutoName) || DnsQueries > 0) s.Add("DNS");
+            if (Livebox != null) s.Add("Livebox");
+            return string.Join(" · ", s.ToArray());
+        }
+    }
+
+    public DateTime? LastSeen
+    {
+        get
+        {
+            if (Online) return DateTime.Now;
+            DateTime? best = null;
+            if (Livebox != null && Livebox.LastConnection.HasValue) best = Livebox.LastConnection;
+            if (Info != null && Info.LastSeen > DateTime.MinValue && (!best.HasValue || Info.LastSeen > best.Value)) best = Info.LastSeen;
+            return best;
+        }
+    }
+
+    public bool RandomMac { get { return NetTools.IsLocallyAdministered(Mac); } }
+}
+
+public class NetworkSnapshot
+{
+    public List<NetworkClient> Clients { get; set; }
+    public Dictionary<string, string> Errors { get; set; }
+    public DateTime Taken { get; set; }
+
+    public NetworkSnapshot()
+    {
+        Clients = new List<NetworkClient>();
+        Errors = new Dictionary<string, string>();
+        Taken = DateTime.Now;
+    }
+
+    public string SourceState(string name, bool enabled)
+    {
+        if (!enabled) return name + " : désactivé";
+        string e;
+        return Errors.TryGetValue(name, out e) ? name + " : erreur" : name + " : OK";
+    }
+
+    public NetworkClient Find(string mac)
+    {
+        string m = NetTools.NormalizeMac(mac);
+        return Clients.FirstOrDefault(c => c.Mac == m);
+    }
+}
+
+public static class ClientAggregator
+{
+    public static NetworkSnapshot GetSnapshot()
+    {
+        return AppCache.Get("hn:snapshot", Build);
+    }
+
+    static T Try<T>(NetworkSnapshot snap, string source, bool enabled, Func<T> f) where T : class
+    {
+        if (!enabled) return null;
+        try { return f(); }
+        catch (Exception ex)
+        {
+            snap.Errors[source] = ex.Message;
+            return null;
+        }
+    }
+
+    static NetworkSnapshot Build()
+    {
+        NetworkSnapshot snap = new NetworkSnapshot();
+        Dictionary<string, NetworkClient> byMac = new Dictionary<string, NetworkClient>();
+        Func<string, NetworkClient> get = delegate(string mac)
+        {
+            NetworkClient c;
+            if (!byMac.TryGetValue(mac, out c)) { c = new NetworkClient { Mac = mac }; byMac[mac] = c; }
+            return c;
+        };
+
+        List<DhcpLease> leases = Try(snap, "DHCP", AppConfig.DhcpEnabled, DhcpService.GetLeases);
+        List<DhcpReservation> reservations = Try(snap, "DHCP", AppConfig.DhcpEnabled, DhcpService.GetReservations);
+        List<LbDevice> devices = Try(snap, "Livebox", AppConfig.LiveboxEnabled, LiveboxService.GetDevices);
+        AgClients ag = Try(snap, "AdGuard", AppConfig.AdGuardEnabled, AdGuardService.GetClients);
+        AgStats stats = Try(snap, "AdGuard", AppConfig.AdGuardEnabled, AdGuardService.GetStats);
+        List<string> disallowed = Try(snap, "AdGuard", AppConfig.AdGuardEnabled, AdGuardService.GetDisallowedClients);
+
+        if (leases != null)
+        {
+            foreach (DhcpLease l in leases.Where(x => x.Mac.Length > 0))
+            {
+                NetworkClient c = get(l.Mac);
+                c.Lease = l;
+                c.Ip = l.IPAddress;
+                if (!string.IsNullOrEmpty(l.HostName)) c.HostName = l.HostName.Split('.')[0];
+            }
+        }
+        if (reservations != null)
+        {
+            foreach (DhcpReservation r in reservations.Where(x => x.Mac.Length > 0))
+            {
+                NetworkClient c = get(r.Mac);
+                c.Reservation = r;
+                if (c.Ip.Length == 0) c.Ip = r.IPAddress;
+            }
+        }
+        if (devices != null)
+        {
+            foreach (LbDevice d in devices)
+            {
+                NetworkClient c = get(d.Mac);
+                c.Livebox = d;
+                if (c.Ip.Length == 0 || (d.Active && d.Ip.Length > 0 && NetTools.IsIPv4(d.Ip))) c.Ip = NetTools.IsIPv4(d.Ip) ? d.Ip : c.Ip;
+            }
+        }
+
+        foreach (ClientInfo info in ClientStore.All())
+        {
+            if (!byMac.ContainsKey(info.Mac))
+            {
+                NetworkClient c = get(info.Mac);
+                c.Ip = info.LastIp ?? "";
+            }
+            byMac[info.Mac].Info = info;
+        }
+
+        Dictionary<string, NetworkClient> byIp = new Dictionary<string, NetworkClient>();
+        foreach (NetworkClient c in byMac.Values)
+            if (c.Ip.Length > 0 && (!byIp.ContainsKey(c.Ip) || c.Online)) byIp[c.Ip] = c;
+
+        if (ag != null)
+        {
+            foreach (AgClient a in ag.Clients)
+            {
+                foreach (string id in a.Ids)
+                {
+                    NetworkClient c = null;
+                    if (NetTools.IsIPv4(id)) byIp.TryGetValue(id, out c);
+                    else if (NetTools.IsMac(id)) byMac.TryGetValue(NetTools.NormalizeMac(id), out c);
+                    if (c != null && c.AdGuard == null) c.AdGuard = a;
+                }
+            }
+            foreach (AgAutoClient a in ag.AutoClients)
+            {
+                NetworkClient c;
+                if (byIp.TryGetValue(a.Ip, out c) && string.IsNullOrEmpty(c.AdGuardAutoName)) c.AdGuardAutoName = a.Name;
+            }
+        }
+        if (stats != null)
+        {
+            foreach (KeyValuePair<string, long> kv in stats.TopClients)
+            {
+                NetworkClient c;
+                if (byIp.TryGetValue(kv.Key, out c)) c.DnsQueries = kv.Value;
+            }
+        }
+        if (disallowed != null)
+        {
+            foreach (NetworkClient c in byMac.Values)
+            {
+                c.DnsBlocked = disallowed.Any(d => d == c.Ip || NetTools.NormalizeMac(d) == c.Mac && NetTools.IsMac(d)
+                    || (c.AdGuard != null && d == c.AdGuard.Name));
+            }
+        }
+
+        snap.Clients = byMac.Values.OrderBy(c => NetTools.IpKey(c.Ip)).ThenBy(c => c.DisplayName).ToList();
+        try { ClientStore.Touch(snap.Clients); } catch { }
+        return snap;
+    }
+}

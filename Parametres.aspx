@@ -1,0 +1,56 @@
+<%@ Page Title="Paramètres" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Parametres.aspx.cs" Inherits="ParametresPage" %>
+<asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">Paramètres</asp:Content>
+<asp:Content ContentPlaceHolderID="Ribbon" runat="server">
+    <div class="wd-rgroup">
+        <div class="wd-rgroup-items">
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Test_Click"><svg><use href="#i-ping"/></svg><span>Tester les<br />connexions</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Backup_Click"><svg><use href="#i-export"/></svg><span>Sauvegarder<br />l'inventaire</span></asp:LinkButton>
+        </div>
+        <div class="wd-rgroup-label">Outils</div>
+    </div>
+</asp:Content>
+<asp:Content ContentPlaceHolderID="Main" runat="server">
+<div class="wd-grid wd-cols-2">
+    <div class="wd-window">
+        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-settings"/></svg>Configuration active<span class="right">Modifiable dans Web.config</span></div>
+        <div class="wd-table-wrap auto">
+            <table class="wd-table" id="tblCfg">
+                <thead><tr><th>Source</th><th>Paramètre</th><th>Valeur</th></tr></thead>
+                <tbody>
+                    <tr><td rowspan="2"><b>DHCP</b></td><td>Activé</td><td><%= Led(AppConfig.DhcpEnabled, "") %> <%= AppConfig.DhcpEnabled ? "Oui" : "Non" %></td></tr>
+                    <tr><td>Serveur</td><td class="mono"><%= H(AppConfig.DhcpServer) %></td></tr>
+                    <tr><td rowspan="3"><b>AdGuard</b></td><td>Activé</td><td><%= Led(AppConfig.AdGuardEnabled, "") %> <%= AppConfig.AdGuardEnabled ? "Oui" : "Non" %></td></tr>
+                    <tr><td>URL</td><td class="mono"><%= H(AppConfig.AdGuardUrl) %></td></tr>
+                    <tr><td>Compte</td><td class="mono"><%= H(AppConfig.AdGuardUser) %> / <%= H(AppConfig.Mask(AppConfig.AdGuardPassword)) %></td></tr>
+                    <tr><td rowspan="4"><b>Livebox</b></td><td>Activé</td><td><%= Led(AppConfig.LiveboxEnabled, "") %> <%= AppConfig.LiveboxEnabled ? "Oui" : "Non" %></td></tr>
+                    <tr><td>URL</td><td class="mono"><%= H(AppConfig.LiveboxUrl) %></td></tr>
+                    <tr><td>Compte</td><td class="mono"><%= H(AppConfig.LiveboxUser) %> / <%= H(AppConfig.Mask(AppConfig.LiveboxPassword)) %></td></tr>
+                    <tr><td>Filtre appareils</td><td class="mono"><%= H(AppConfig.LiveboxDevicesExpression) %></td></tr>
+                    <tr><td rowspan="4"><b>Application</b></td><td>Cache</td><td><%= AppConfig.CacheSeconds %> s</td></tr>
+                    <tr><td>Délai HTTP</td><td><%= AppConfig.HttpTimeoutMs %> ms</td></tr>
+                    <tr><td>Diffusion WoL</td><td class="mono"><%= H(AppConfig.WolBroadcast) %></td></tr>
+                    <tr><td>Inventaire</td><td class="mono"><%= H(AppConfig.DataFile) %> (<%= ClientStore.All().Count %> fiches)</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="wd-window">
+        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-ping"/></svg>Test des connexions</div>
+        <div class="wd-window-body">
+            <% if (Results == null) { %>
+            <div class="wd-empty">Clique sur « Tester les connexions » dans le ruban.</div>
+            <% } else { %>
+            <table class="wd-table">
+                <thead><tr><th style="width:24px"></th><th>Source</th><th>Résultat</th><th class="num">Durée</th></tr></thead>
+                <tbody>
+                <% foreach (TestResult r in Results) { %>
+                <tr><td><%= Led(r.Ok, "") %></td><td><b><%= H(r.Name) %></b></td><td class="wrap"><%= H(r.Message) %></td><td class="num"><%= r.Ms %> ms</td></tr>
+                <% } %>
+                </tbody>
+            </table>
+            <% } %>
+            <p class="wd-note">Le compte du pool d'applications IIS (<b><%= H(System.Security.Principal.WindowsIdentity.GetCurrent().Name) %></b>) est celui qui interroge le serveur DHCP.</p>
+        </div>
+    </div>
+</div>
+</asp:Content>

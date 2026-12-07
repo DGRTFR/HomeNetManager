@@ -1,0 +1,96 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.master.cs" Inherits="SiteMaster" %>
+<!DOCTYPE html>
+<html lang="fr">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/Content/windev.css") %>" />
+</head>
+<body>
+<form id="form1" runat="server">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-app" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" fill="#4a90e2"/><rect x="4" y="5" width="16" height="10" fill="#d9ecff"/><path d="M8 21h8M12 17v4" stroke="#2c3e50" stroke-width="2"/><circle cx="8" cy="10" r="1.6" fill="#2b7a2b"/><circle cx="12" cy="10" r="1.6" fill="#e6a700"/><circle cx="16" cy="10" r="1.6" fill="#c0392b"/></symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="1" fill="#4a90e2"/><rect x="13" y="3" width="8" height="6" rx="1" fill="#f0ad4e"/><rect x="3" y="15" width="8" height="6" rx="1" fill="#5cb85c"/><rect x="13" y="11" width="8" height="10" rx="1" fill="#9b59b6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="9" rx="1" fill="#5b7fa6"/><rect x="3.5" y="5.5" width="10" height="6" fill="#cfe3f7"/><path d="M5 16h7" stroke="#5b7fa6" stroke-width="2"/><rect x="15" y="8" width="7" height="13" rx="1.5" fill="#3d3d3d"/><rect x="16.2" y="9.5" width="4.6" height="9" fill="#9fd0ff"/></symbol>
+    <symbol id="i-dhcp" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="6" rx="1" fill="#607d8b"/><rect x="4" y="9" width="16" height="6" rx="1" fill="#78909c"/><rect x="4" y="16" width="16" height="6" rx="1" fill="#90a4ae"/><circle cx="7" cy="5" r="1" fill="#7CFC00"/><circle cx="7" cy="12" r="1" fill="#7CFC00"/><circle cx="7" cy="19" r="1" fill="#ffcc00"/><path d="M10 5h7M10 12h7M10 19h7" stroke="#eceff1" stroke-width="1.4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="#2e9e5b"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-router" viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="7" rx="2" fill="#ff7900"/><circle cx="6" cy="16.5" r="1.1" fill="#fff"/><circle cx="9.5" cy="16.5" r="1.1" fill="#fff"/><path d="M7 10a7 7 0 0 1 10 0M9.3 12a3.6 3.6 0 0 1 5.4 0M4.8 8a10 10 0 0 1 14.4 0" stroke="#ff7900" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#7f8c8d"/><circle cx="12" cy="12" r="3.2" fill="#ecf0f1"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M4.6 19.4l2.8-2.8M16.6 7.4l2.8-2.8" stroke="#7f8c8d" stroke-width="2.6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7" stroke="#2a7ab8" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M20 3v6h-6" fill="#2a7ab8"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M3 3h15l3 3v15H3z" fill="#2f6db5"/><rect x="6" y="3" width="10" height="6" fill="#dfeaf7"/><rect x="6" y="13" width="12" height="8" fill="#fff"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><path d="M5 7h14l-1.3 14H6.3z" fill="#d9534f"/><rect x="3" y="4" width="18" height="3" rx="1" fill="#b52b27"/><rect x="9" y="2" width="6" height="3" fill="#b52b27"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3ba55d"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#f0ad4e"/><path d="M4 20l1-5 4 4z" fill="#8a5a12"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="18" rx="1" fill="#1d7044"/><path d="M7 8l5 7M12 8l-5 7" stroke="#fff" stroke-width="1.8"/><path d="M15 12h7M19 9l3 3-3 3" stroke="#1d7044" stroke-width="2" fill="none"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M7 6a8 8 0 1 0 10 0" stroke="#c0392b" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M12 2v9" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.5a9 9 0 0 1 12.4 0M9 16a4.4 4.4 0 0 1 6 0" stroke="#2a7ab8" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.7" fill="#2a7ab8"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#c0392b" stroke-width="2.6" fill="#fff"/><path d="M5.6 5.6l12.8 12.8" stroke="#c0392b" stroke-width="2.6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3ba55d"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wake" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#f1c40f" stroke="#b7950b" stroke-width="1"/></symbol>
+    <symbol id="i-ping" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" fill="#2a7ab8"/><circle cx="12" cy="12" r="6.5" stroke="#2a7ab8" stroke-width="1.8" fill="none" opacity=".7"/><circle cx="12" cy="12" r="10.5" stroke="#2a7ab8" stroke-width="1.6" fill="none" opacity=".4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7" stroke="#2a7ab8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12h18" stroke="#2a7ab8" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="1.5" fill="#f5f5dc" stroke="#8d6e63" stroke-width="1.2"/><path d="M7 7h10M7 11h10M7 15h7" stroke="#8d6e63" stroke-width="1.6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2a7ab8"/><path d="M12 10.5v6.5" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="7.2" r="1.5" fill="#fff"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2l10.5 19h-21z" fill="#f0ad4e"/><path d="M12 9v6" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="18" r="1.4" fill="#fff"/></symbol>
+</svg>
+
+<div class="wd-app">
+    <div class="wd-titlebar">
+        <svg class="wd-ico16"><use href="#i-app"/></svg>
+        <span class="wd-title"><%: AppConfig.AppTitle %> - <%: Page.Title %></span>
+        <span class="wd-user"><%: UserName %></span>
+        <span class="wd-winbtns"><i>&#8211;</i><i>&#9633;</i><i class="x">&#215;</i></span>
+    </div>
+
+    <div class="wd-ribbon">
+        <div class="wd-ribbon-tabs">
+            <span class="wd-rtab active">Accueil</span>
+            <span class="wd-rtab-ctx"><asp:ContentPlaceHolder ID="RibbonTitle" runat="server" /></span>
+        </div>
+        <div class="wd-ribbon-body">
+            <div class="wd-rgroup">
+                <div class="wd-rgroup-items">
+                    <a class="wd-rb<%= Active("Default") %>" href="<%= ResolveUrl("~/Default.aspx") %>"><svg><use href="#i-dash"/></svg><span>Tableau<br />de bord</span></a>
+                    <a class="wd-rb<%= Active("Clients,Client") %>" href="<%= ResolveUrl("~/Clients.aspx") %>"><svg><use href="#i-users"/></svg><span>Clients<br />réseau</span></a>
+                </div>
+                <div class="wd-rgroup-label">Réseau</div>
+            </div>
+            <div class="wd-rgroup">
+                <div class="wd-rgroup-items">
+                    <a class="wd-rb<%= Active("Dhcp") %>" href="<%= ResolveUrl("~/Dhcp.aspx") %>"><svg><use href="#i-dhcp"/></svg><span>Serveur<br />DHCP</span></a>
+                    <a class="wd-rb<%= Active("AdGuard") %>" href="<%= ResolveUrl("~/AdGuard.aspx") %>"><svg><use href="#i-shield"/></svg><span>AdGuard<br />Home</span></a>
+                    <a class="wd-rb<%= Active("Livebox") %>" href="<%= ResolveUrl("~/Livebox.aspx") %>"><svg><use href="#i-router"/></svg><span>Livebox<br />&nbsp;</span></a>
+                </div>
+                <div class="wd-rgroup-label">Services</div>
+            </div>
+            <asp:ContentPlaceHolder ID="Ribbon" runat="server" />
+            <div class="wd-rgroup wd-rgroup-right">
+                <div class="wd-rgroup-items">
+                    <asp:LinkButton ID="btnRefresh" runat="server" CssClass="wd-rb" OnClick="btnRefresh_Click" ToolTip="Vider le cache et relire toutes les sources (F5)"><svg><use href="#i-refresh"/></svg><span>Actualiser<br />&nbsp;</span></asp:LinkButton>
+                    <a class="wd-rb<%= Active("Parametres") %>" href="<%= ResolveUrl("~/Parametres.aspx") %>"><svg><use href="#i-settings"/></svg><span>Paramètres<br />&nbsp;</span></a>
+                </div>
+                <div class="wd-rgroup-label">Système</div>
+            </div>
+        </div>
+    </div>
+
+    <asp:Panel ID="pnlMessage" runat="server" Visible="false" CssClass="wd-msg" EnableViewState="false">
+        <asp:Literal ID="litMessage" runat="server" EnableViewState="false" />
+        <button type="button" class="wd-msg-close" onclick="this.parentNode.style.display='none'">&#215;</button>
+    </asp:Panel>
+
+    <div class="wd-main">
+        <asp:ContentPlaceHolder ID="Main" runat="server" />
+    </div>
+
+    <div class="wd-statusbar">
+        <span class="wd-sb-cell grow"><asp:Literal ID="litStatus" runat="server" EnableViewState="false" /></span>
+        <asp:Literal ID="litSources" runat="server" EnableViewState="false" />
+        <span class="wd-sb-cell"><%: DateTime.Now.ToString("dddd dd/MM/yyyy HH:mm") %></span>
+    </div>
+</div>
+<script src="<%= ResolveUrl("~/Scripts/windev.js") %>"></script>
+</form>
+</body>
+</html>
