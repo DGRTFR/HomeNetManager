@@ -22,7 +22,9 @@ Le projet n'a aucune dépendance NuGet : il est de type « Site Web », compilé
      `Install-WindowsFeature RSAT-DHCP`
 2. **Copie** : copier le dossier dans `C:\inetpub\HomeNet`.
 3. **Site IIS** : créer un site ou une application qui pointe sur ce dossier, avec un pool .NET CLR v4.0 en mode intégré.
-4. **Authentification** : IIS → site → Authentification → *Anonyme* **activé**, *Windows* désactivé. L'application a sa propre page de connexion : au premier lancement, elle demande de créer l'identifiant et le mot de passe (haché en PBKDF2 dans `App_Data\compte.xml`). Le mot de passe se change dans Paramètres. Après 5 échecs, l'adresse IP est bloquée 10 minutes. Mot de passe oublié : supprimer `App_Data\compte.xml` pour recréer le compte.
+4. **Authentification** (Gestionnaire IIS → site → Authentification) : désactiver *Anonyme* et activer *Windows*.
+   Le Web.config refuse les utilisateurs anonymes. Sans Active Directory, on se connecte avec un compte local du serveur (`NOMDUSERVEUR\utilisateur`). Pour limiter l'accès à un compte, remplacer `<deny users="?" />` par
+   `<allow users="NOMDUSERVEUR\dorian" /><deny users="*" />`.
 5. **Droits DHCP** : l'identité du pool d'applications interroge le serveur DHCP.
    - Le plus simple : faire tourner le pool sous un compte de service du domaine, membre du groupe **Administrateurs DHCP** (`DHCP Administrators`).
    - Si le site tourne sur le serveur DHCP lui-même avec `ApplicationPoolIdentity` : `Add-LocalGroupMember -Group "DHCP Administrators" -Member "IIS AppPool\HomeNet"`.

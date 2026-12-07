@@ -71,7 +71,6 @@
                 <div class="wd-rgroup-items">
                     <asp:LinkButton ID="btnRefresh" runat="server" CssClass="wd-rb" OnClick="btnRefresh_Click" ToolTip="Vider le cache et relire toutes les sources (F5)"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span>Actualiser<br />&nbsp;</span></asp:LinkButton>
                     <a class="wd-rb<%= Active("Parametres") %>" href="<%= ResolveUrl("~/Parametres.aspx") %>"><svg aria-hidden="true"><use href="#i-settings"/></svg><span>Paramètres<br />&nbsp;</span></a>
-                    <a class="wd-rb" href="<%= ResolveUrl("~/Login.aspx?logout=1") %>" title="Fermer la session"><svg aria-hidden="true"><use href="#i-power"/></svg><span>Déconnexion<br />&nbsp;</span></a>
                 </div>
                 <div class="wd-rgroup-label">Système</div>
             </div>
