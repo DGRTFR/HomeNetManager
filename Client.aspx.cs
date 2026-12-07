@@ -165,7 +165,9 @@ public partial class ClientPage : BasePage
             else
             {
                 txtAgName.Text = niceName.Length > 0 ? niceName : C.Mac;
-                txtAgIds.Text = C.Ip;
+                List<string> ids = AdGuardSync.DefaultIds(C);
+                if (ids.Count == 0 && C.Ip.Length > 0) ids.Add(C.Ip);
+                txtAgIds.Text = string.Join(Environment.NewLine, ids.ToArray());
                 chkAgGlobal.Checked = true;
                 chkAgFiltering.Checked = true;
                 chkAgSafeBrowsing.Checked = true;
@@ -210,7 +212,23 @@ public partial class ClientPage : BasePage
             if (mac.Length == 0) { Notify("Adresse MAC invalide (format attendu AA:BB:CC:DD:EE:FF)", true); return; }
             CurrentMac = mac;
         }
-        if (Act(delegate { ClientStore.Upsert(CollectInfo()); }, null)) Done("Fiche enregistrée", "general");
+        ClientInfo info = CollectInfo();
+        if (!Act(delegate { ClientStore.Upsert(info); }, null)) return;
+        string message = "Fiche enregistrée";
+        if (pnlAg.Visible || isNew)
+        {
+            if (C.Mac.Length == 0) C.Mac = CurrentMac;
+            try
+            {
+                string sync = AdGuardSync.Apply(C, info);
+                if (sync != null) message += " · " + sync;
+            }
+            catch (Exception ex)
+            {
+                message += " · AdGuard non mis à jour : " + ex.Message;
+            }
+        }
+        Done(message, "general");
     }
 
     protected void Approve_Click(object sender, EventArgs e)

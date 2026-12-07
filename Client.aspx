@@ -62,6 +62,8 @@
                     <asp:TextBox ID="txtLocation" runat="server" MaxLength="80" />
                     <label></label>
                     <asp:CheckBox ID="chkApproved" runat="server" CssClass="wd-check" Text="Appareil validé (connu et autorisé)" />
+                    <label></label>
+                    <span class="wd-note" style="margin:0">Le nom et la catégorie sont aussi appliqués au client AdGuard de l'appareil (créé s'il n'existe pas).</span>
                     <label for="txtNotes">Notes</label>
                     <asp:TextBox ID="txtNotes" runat="server" TextMode="MultiLine" Rows="4" />
                 </div>
@@ -128,7 +130,7 @@
                     <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="SaveReservation_Click"><svg aria-hidden="true"><use href="#i-save"/></svg><asp:Literal ID="litResBtn" runat="server" /></asp:LinkButton>
                     <asp:LinkButton ID="btnDelRes" runat="server" CssClass="wd-btn" OnClick="DeleteReservation_Click" data-confirm="Supprimer la réservation DHCP ?"><svg aria-hidden="true"><use href="#i-delete"/></svg>Supprimer</asp:LinkButton>
                 </div>
-                <p class="wd-note">Une IP fixe est recommandée pour tous les appareils ayant des règles AdGuard : AdGuard identifie les clients par leur IP, puisqu'il n'est pas lui-même le serveur DHCP.</p>
+                <p class="wd-note">AdGuard reconnaît l'appareil par son adresse MAC (table ARP du serveur) et, s'il en a une, par son IP fixe.</p>
             </fieldset>
         </asp:Panel>
     </div>
