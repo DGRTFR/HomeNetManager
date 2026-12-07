@@ -1,4 +1,4 @@
-<%@ Page Title="Tableau de bord" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="DefaultPage" %>
+﻿<%@ Page Title="Tableau de bord" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="DefaultPage" %>
 <asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">Tableau de bord</asp:Content>
 <asp:Content ContentPlaceHolderID="Main" runat="server">
 

@@ -1,4 +1,4 @@
-<%@ Page Title="Paramètres" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Parametres.aspx.cs" Inherits="ParametresPage" %>
+﻿<%@ Page Title="Paramètres" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Parametres.aspx.cs" Inherits="ParametresPage" %>
 <asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">Paramètres</asp:Content>
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">

@@ -1,4 +1,4 @@
-<%@ Page Title="Serveur DHCP" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Dhcp.aspx.cs" Inherits="DhcpPage" %>
+﻿<%@ Page Title="Serveur DHCP" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Dhcp.aspx.cs" Inherits="DhcpPage" %>
 <asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">Serveur DHCP · <%: AppConfig.DhcpServer %></asp:Content>
 <asp:Content ContentPlaceHolderID="Main" runat="server">
 <% if (Error != null) { %>

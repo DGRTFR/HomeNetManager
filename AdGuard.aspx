@@ -1,4 +1,4 @@
-<%@ Page Title="AdGuard Home" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="AdGuard.aspx.cs" Inherits="AdGuardPage" %>
+﻿<%@ Page Title="AdGuard Home" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="AdGuard.aspx.cs" Inherits="AdGuardPage" %>
 <asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">AdGuard Home</asp:Content>
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">

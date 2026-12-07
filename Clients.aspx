@@ -1,4 +1,4 @@
-<%@ Page Title="Clients réseau" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Clients.aspx.cs" Inherits="ClientsPage" %>
+﻿<%@ Page Title="Clients réseau" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Clients.aspx.cs" Inherits="ClientsPage" %>
 <asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">Clients réseau</asp:Content>
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">
