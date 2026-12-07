@@ -4,26 +4,26 @@
 
 <div class="wd-grid wd-cols-4" style="margin-bottom:10px">
     <a class="wd-tile" href="Clients.aspx">
-        <svg><use href="#i-users"/></svg>
+        <svg aria-hidden="true"><use href="#i-users"/></svg>
         <div><div class="val"><%= Snap.Clients.Count %></div><div class="lbl">appareils connus</div></div>
     </a>
     <a class="wd-tile" href="Clients.aspx">
-        <svg><use href="#i-check"/></svg>
+        <svg aria-hidden="true"><use href="#i-check"/></svg>
         <div><div class="val"><%= OnlineCount %></div><div class="lbl">en ligne actuellement</div></div>
     </a>
     <a class="wd-tile" href="Clients.aspx">
-        <svg><use href="#i-warn"/></svg>
+        <svg aria-hidden="true"><use href="#i-warn"/></svg>
         <div><div class="val"><%= NewDevices.Count %></div><div class="lbl">appareils non validés en ligne</div></div>
     </a>
     <a class="wd-tile" href="AdGuard.aspx">
-        <svg><use href="#i-shield"/></svg>
+        <svg aria-hidden="true"><use href="#i-shield"/></svg>
         <div><div class="val"><%= Stats != null ? Stats.BlockedPercent.ToString("0.0") + " %" : "–" %></div><div class="lbl">requêtes DNS bloquées<%= Stats != null ? " (" + Num(Stats.Blocked) + " / " + Num(Stats.Queries) + ")" : "" %></div></div>
     </a>
 </div>
 
 <div class="wd-grid wd-cols-3">
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-router"/></svg>Accès Internet (Livebox)</div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-router"/></svg>Accès Internet (Livebox)</div>
         <div class="wd-window-body">
             <% if (Lb == null) { %>
                 <div class="wd-empty"><%= H(LbError ?? "Livebox non configurée") %></div>
@@ -41,7 +41,7 @@
     </div>
 
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-shield"/></svg>Filtrage DNS (AdGuard Home)</div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-shield"/></svg>Filtrage DNS (AdGuard Home)</div>
         <div class="wd-window-body">
             <% if (Ag == null) { %>
                 <div class="wd-empty"><%= H(AgError ?? "AdGuard non configuré") %></div>
@@ -55,9 +55,9 @@
             </dl>
             <div class="wd-buttons">
                 <% if (Ag.ProtectionEnabled) { %>
-                <asp:LinkButton runat="server" CssClass="wd-btn" OnClick="Pause_Click" CommandArgument="10"><svg><use href="#i-ban"/></svg>Pause 10 min</asp:LinkButton>
+                <asp:LinkButton runat="server" CssClass="wd-btn" OnClick="Pause_Click" CommandArgument="10"><svg aria-hidden="true"><use href="#i-ban"/></svg>Pause 10 min</asp:LinkButton>
                 <% } else { %>
-                <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="Resume_Click"><svg><use href="#i-check"/></svg>Réactiver</asp:LinkButton>
+                <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="Resume_Click"><svg aria-hidden="true"><use href="#i-check"/></svg>Réactiver</asp:LinkButton>
                 <% } %>
             </div>
             <% } %>
@@ -65,7 +65,7 @@
     </div>
 
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-dhcp"/></svg>Étendues DHCP</div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-dhcp"/></svg>Étendues DHCP</div>
         <div class="wd-window-body">
             <% if (Scopes == null) { %>
                 <div class="wd-empty"><%= H(DhcpError ?? "DHCP non configuré") %></div>
@@ -82,7 +82,7 @@
 
 <div class="wd-grid wd-cols-2">
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-warn"/></svg>Appareils en ligne non validés<span class="right"><a href="Clients.aspx">Tout voir</a></span></div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-warn"/></svg>Appareils en ligne non validés<span class="right"><a href="Clients.aspx">Tout voir</a></span></div>
         <div class="wd-window-body flush">
             <% if (NewDevices.Count == 0) { %>
                 <div class="wd-empty">Tous les appareils en ligne sont validés.</div>
@@ -108,7 +108,7 @@
     </div>
 
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-log"/></svg>Clients les plus actifs (DNS)<span class="right"><a href="AdGuard.aspx">Statistiques</a></span></div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-log"/></svg>Clients les plus actifs (DNS)<span class="right"><a href="AdGuard.aspx">Statistiques</a></span></div>
         <div class="wd-window-body flush">
             <% if (Stats == null || Stats.TopClients.Count == 0) { %>
                 <div class="wd-empty">Pas de statistiques disponibles.</div>

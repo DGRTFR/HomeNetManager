@@ -29,6 +29,8 @@ public static class AppConfig
 
     public static bool DhcpEnabled { get { return B("Dhcp.Enabled", true); } }
     public static string DhcpServer { get { return S("Dhcp.Server", "localhost"); } }
+    public static string DhcpUser { get { return S("Dhcp.User", ""); } }
+    public static string DhcpPassword { get { return S("Dhcp.Password", ""); } }
 
     public static bool AdGuardEnabled { get { return B("AdGuard.Enabled", true); } }
     public static string AdGuardUrl { get { return S("AdGuard.Url", "http://192.168.1.2:3000").TrimEnd('/'); } }

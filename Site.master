@@ -4,6 +4,8 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") || "light dark"; } catch (e) { }</script>
     <title></title>
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/windev.css") %>" />
 </head>
@@ -37,13 +39,13 @@
 
 <div class="wd-app">
     <div class="wd-titlebar">
-        <svg class="wd-ico16"><use href="#i-app"/></svg>
+        <svg class="wd-ico16" aria-hidden="true"><use href="#i-app"/></svg>
         <span class="wd-title"><%: AppConfig.AppTitle %> - <%: Page.Title %></span>
         <span class="wd-user">Connecté : <b><%: UserName %></b></span>
-        <span class="wd-winbtns"><i>&#8211;</i><i>&#9633;</i><i class="x">&#215;</i></span>
+        <span class="wd-winbtns" aria-hidden="true"><i>&#8211;</i><i>&#9633;</i><i class="x">&#215;</i></span>
     </div>
 
-    <div class="wd-ribbon">
+    <nav class="wd-ribbon" aria-label="Ruban">
         <div class="wd-ribbon-tabs">
             <span class="wd-rtab active">Accueil</span>
             <span class="wd-rtab-ctx"><asp:ContentPlaceHolder ID="RibbonTitle" runat="server" /></span>
@@ -51,39 +53,39 @@
         <div class="wd-ribbon-body">
             <div class="wd-rgroup">
                 <div class="wd-rgroup-items">
-                    <a class="wd-rb<%= Active("Default") %>" href="<%= ResolveUrl("~/Default.aspx") %>"><svg><use href="#i-dash"/></svg><span>Tableau<br />de bord</span></a>
-                    <a class="wd-rb<%= Active("Clients,Client") %>" href="<%= ResolveUrl("~/Clients.aspx") %>"><svg><use href="#i-users"/></svg><span>Clients<br />réseau</span></a>
+                    <a class="wd-rb<%= Active("Default") %>" href="<%= ResolveUrl("~/Default.aspx") %>"><svg aria-hidden="true"><use href="#i-dash"/></svg><span>Tableau<br />de bord</span></a>
+                    <a class="wd-rb<%= Active("Clients,Client") %>" href="<%= ResolveUrl("~/Clients.aspx") %>"><svg aria-hidden="true"><use href="#i-users"/></svg><span>Clients<br />réseau</span></a>
                 </div>
                 <div class="wd-rgroup-label">Réseau</div>
             </div>
             <div class="wd-rgroup">
                 <div class="wd-rgroup-items">
-                    <a class="wd-rb<%= Active("Dhcp") %>" href="<%= ResolveUrl("~/Dhcp.aspx") %>"><svg><use href="#i-dhcp"/></svg><span>Serveur<br />DHCP</span></a>
-                    <a class="wd-rb<%= Active("AdGuard") %>" href="<%= ResolveUrl("~/AdGuard.aspx") %>"><svg><use href="#i-shield"/></svg><span>AdGuard<br />Home</span></a>
-                    <a class="wd-rb<%= Active("Livebox") %>" href="<%= ResolveUrl("~/Livebox.aspx") %>"><svg><use href="#i-router"/></svg><span>Livebox<br />&nbsp;</span></a>
+                    <a class="wd-rb<%= Active("Dhcp") %>" href="<%= ResolveUrl("~/Dhcp.aspx") %>"><svg aria-hidden="true"><use href="#i-dhcp"/></svg><span>Serveur<br />DHCP</span></a>
+                    <a class="wd-rb<%= Active("AdGuard") %>" href="<%= ResolveUrl("~/AdGuard.aspx") %>"><svg aria-hidden="true"><use href="#i-shield"/></svg><span>AdGuard<br />Home</span></a>
+                    <a class="wd-rb<%= Active("Livebox") %>" href="<%= ResolveUrl("~/Livebox.aspx") %>"><svg aria-hidden="true"><use href="#i-router"/></svg><span>Livebox<br />&nbsp;</span></a>
                 </div>
                 <div class="wd-rgroup-label">Services</div>
             </div>
             <asp:ContentPlaceHolder ID="Ribbon" runat="server" />
             <div class="wd-rgroup wd-rgroup-right">
                 <div class="wd-rgroup-items">
-                    <asp:LinkButton ID="btnRefresh" runat="server" CssClass="wd-rb" OnClick="btnRefresh_Click" ToolTip="Vider le cache et relire toutes les sources (F5)"><svg><use href="#i-refresh"/></svg><span>Actualiser<br />&nbsp;</span></asp:LinkButton>
-                    <a class="wd-rb<%= Active("Parametres") %>" href="<%= ResolveUrl("~/Parametres.aspx") %>"><svg><use href="#i-settings"/></svg><span>Paramètres<br />&nbsp;</span></a>
-                    <a class="wd-rb" href="<%= ResolveUrl("~/Login.aspx?logout=1") %>" title="Fermer la session"><svg><use href="#i-power"/></svg><span>Déconnexion<br />&nbsp;</span></a>
+                    <asp:LinkButton ID="btnRefresh" runat="server" CssClass="wd-rb" OnClick="btnRefresh_Click" ToolTip="Vider le cache et relire toutes les sources (F5)"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span>Actualiser<br />&nbsp;</span></asp:LinkButton>
+                    <a class="wd-rb<%= Active("Parametres") %>" href="<%= ResolveUrl("~/Parametres.aspx") %>"><svg aria-hidden="true"><use href="#i-settings"/></svg><span>Paramètres<br />&nbsp;</span></a>
+                    <a class="wd-rb" href="<%= ResolveUrl("~/Login.aspx?logout=1") %>" title="Fermer la session"><svg aria-hidden="true"><use href="#i-power"/></svg><span>Déconnexion<br />&nbsp;</span></a>
                 </div>
                 <div class="wd-rgroup-label">Système</div>
             </div>
         </div>
-    </div>
+    </nav>
 
     <asp:Panel ID="pnlMessage" runat="server" Visible="false" CssClass="wd-msg" EnableViewState="false">
         <asp:Literal ID="litMessage" runat="server" EnableViewState="false" />
-        <button type="button" class="wd-msg-close" onclick="this.parentNode.style.display='none'">&#215;</button>
+        <button type="button" class="wd-msg-close" aria-label="Fermer le message" onclick="this.parentNode.remove()">&#215;</button>
     </asp:Panel>
 
-    <div class="wd-main">
+    <main class="wd-main">
         <asp:ContentPlaceHolder ID="Main" runat="server" />
-    </div>
+    </main>
 
     <div class="wd-statusbar">
         <span class="wd-sb-cell grow"><asp:Literal ID="litStatus" runat="server" EnableViewState="false" /></span>
@@ -91,6 +93,8 @@
         <span class="wd-sb-cell"><%: DateTime.Now.ToString("dddd dd/MM/yyyy HH:mm") %></span>
     </div>
 </div>
+<div id="wdToasts" class="wd-toasts" role="region" aria-label="Notifications"></div>
+<div id="wdLive" class="wd-visually-hidden" role="status"></div>
 <script src="<%= ResolveUrl("~/Scripts/windev.js") %>"></script>
 </form>
 </body>

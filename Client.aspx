@@ -3,17 +3,17 @@
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <a class="wd-rb" href="Clients.aspx"><svg><use href="#i-back"/></svg><span>Retour<br />liste</span></a>
-            <asp:LinkButton ID="btnSave" runat="server" CssClass="wd-rb" OnClick="Save_Click" ToolTip="Enregistrer la fiche (inventaire local)"><svg><use href="#i-save"/></svg><span>Enregistrer<br />&nbsp;</span></asp:LinkButton>
-            <asp:LinkButton ID="btnApprove" runat="server" CssClass="wd-rb" OnClick="Approve_Click"><svg><use href="#i-check"/></svg><span>Valider<br />l'appareil</span></asp:LinkButton>
-            <asp:LinkButton ID="btnForget" runat="server" CssClass="wd-rb danger" OnClick="Forget_Click" OnClientClick="return confirm('Supprimer cet appareil de l\'inventaire local ? (DHCP, AdGuard et Livebox ne sont pas modifiés)');"><svg><use href="#i-delete"/></svg><span>Supprimer<br />la fiche</span></asp:LinkButton>
+            <a class="wd-rb" href="Clients.aspx"><svg aria-hidden="true"><use href="#i-back"/></svg><span>Retour<br />liste</span></a>
+            <asp:LinkButton ID="btnSave" runat="server" CssClass="wd-rb" OnClick="Save_Click" ToolTip="Enregistrer la fiche (inventaire local)"><svg aria-hidden="true"><use href="#i-save"/></svg><span>Enregistrer<br />&nbsp;</span></asp:LinkButton>
+            <asp:LinkButton ID="btnApprove" runat="server" CssClass="wd-rb" OnClick="Approve_Click"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Valider<br />l'appareil</span></asp:LinkButton>
+            <asp:LinkButton ID="btnForget" runat="server" CssClass="wd-rb danger" OnClick="Forget_Click" data-confirm="Supprimer cet appareil de l'inventaire local ? (DHCP, AdGuard et Livebox ne sont pas modifiés)"><svg aria-hidden="true"><use href="#i-delete"/></svg><span>Supprimer<br />la fiche</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Fiche</div>
     </div>
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <asp:LinkButton ID="btnPing" runat="server" CssClass="wd-rb" OnClick="Ping_Click"><svg><use href="#i-ping"/></svg><span>Ping<br />&nbsp;</span></asp:LinkButton>
-            <asp:LinkButton ID="btnWake" runat="server" CssClass="wd-rb" OnClick="Wake_Click" ToolTip="Envoyer un paquet magique Wake-on-LAN"><svg><use href="#i-wake"/></svg><span>Réveiller<br />(WoL)</span></asp:LinkButton>
+            <asp:LinkButton ID="btnPing" runat="server" CssClass="wd-rb" OnClick="Ping_Click"><svg aria-hidden="true"><use href="#i-ping"/></svg><span>Ping<br />&nbsp;</span></asp:LinkButton>
+            <asp:LinkButton ID="btnWake" runat="server" CssClass="wd-rb" OnClick="Wake_Click" ToolTip="Envoyer un paquet magique Wake-on-LAN"><svg aria-hidden="true"><use href="#i-wake"/></svg><span>Réveiller<br />(WoL)</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Outils</div>
     </div>
@@ -23,7 +23,7 @@
 
 <div class="wd-window">
     <div class="wd-identity">
-        <svg><use href="#i-users"/></svg>
+        <svg aria-hidden="true"><use href="#i-users"/></svg>
         <div style="flex:1">
             <h2><%= H(C.DisplayName) %> <%= Led(C.Online, C.Online ? "En ligne" : "Hors ligne") %></h2>
             <div class="sub"><%= H(C.Mac) %><%= C.Ip.Length > 0 ? " · " + H(C.Ip) : "" %><%= C.HostName.Length > 0 ? " · " + H(C.HostName) : "" %></div>
@@ -38,11 +38,11 @@
     </div>
 
     <div class="wd-tabs" data-tabs="hfTab">
-        <span class="wd-tab" data-tab="general"><svg><use href="#i-edit"/></svg>Général</span>
-        <span class="wd-tab" data-tab="dhcp"><svg><use href="#i-dhcp"/></svg>DHCP</span>
-        <span class="wd-tab" data-tab="adguard"><svg><use href="#i-shield"/></svg>Filtrage DNS</span>
-        <span class="wd-tab" data-tab="livebox"><svg><use href="#i-router"/></svg>Livebox</span>
-        <span class="wd-tab" data-tab="dns"><svg><use href="#i-log"/></svg>Journal DNS</span>
+        <button type="button" class="wd-tab" data-tab="general"><svg aria-hidden="true"><use href="#i-edit"/></svg>Général</button>
+        <button type="button" class="wd-tab" data-tab="dhcp"><svg aria-hidden="true"><use href="#i-dhcp"/></svg>DHCP</button>
+        <button type="button" class="wd-tab" data-tab="adguard"><svg aria-hidden="true"><use href="#i-shield"/></svg>Filtrage DNS</button>
+        <button type="button" class="wd-tab" data-tab="livebox"><svg aria-hidden="true"><use href="#i-router"/></svg>Livebox</button>
+        <button type="button" class="wd-tab" data-tab="dns"><svg aria-hidden="true"><use href="#i-log"/></svg>Journal DNS</button>
     </div>
 
     <div class="wd-tabpage" id="tab-general">
@@ -66,7 +66,7 @@
                     <asp:TextBox ID="txtNotes" runat="server" TextMode="MultiLine" Rows="4" />
                 </div>
                 <div class="wd-buttons">
-                    <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="Save_Click"><svg><use href="#i-save"/></svg>Enregistrer</asp:LinkButton>
+                    <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="Save_Click"><svg aria-hidden="true"><use href="#i-save"/></svg>Enregistrer</asp:LinkButton>
                 </div>
             </fieldset>
             <fieldset class="wd-group">
@@ -107,7 +107,7 @@
                     <dt>Description</dt><dd><%= H(C.Lease.Description) %></dd>
                 </dl>
                 <div class="wd-buttons">
-                    <asp:LinkButton runat="server" CssClass="wd-btn" OnClick="DeleteLease_Click" OnClientClick="return confirm('Supprimer le bail ? L\'appareil redemandera une adresse à son prochain renouvellement.');"><svg><use href="#i-delete"/></svg>Supprimer le bail</asp:LinkButton>
+                    <asp:LinkButton runat="server" CssClass="wd-btn" OnClick="DeleteLease_Click" data-confirm="Supprimer le bail ? L'appareil redemandera une adresse à son prochain renouvellement."><svg aria-hidden="true"><use href="#i-delete"/></svg>Supprimer le bail</asp:LinkButton>
                 </div>
                 <% } %>
             </fieldset>
@@ -125,8 +125,8 @@
                     <asp:TextBox ID="txtResDesc" runat="server" MaxLength="200" />
                 </div>
                 <div class="wd-buttons">
-                    <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="SaveReservation_Click"><svg><use href="#i-save"/></svg><asp:Literal ID="litResBtn" runat="server" /></asp:LinkButton>
-                    <asp:LinkButton ID="btnDelRes" runat="server" CssClass="wd-btn" OnClick="DeleteReservation_Click" OnClientClick="return confirm('Supprimer la réservation DHCP ?');"><svg><use href="#i-delete"/></svg>Supprimer</asp:LinkButton>
+                    <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="SaveReservation_Click"><svg aria-hidden="true"><use href="#i-save"/></svg><asp:Literal ID="litResBtn" runat="server" /></asp:LinkButton>
+                    <asp:LinkButton ID="btnDelRes" runat="server" CssClass="wd-btn" OnClick="DeleteReservation_Click" data-confirm="Supprimer la réservation DHCP ?"><svg aria-hidden="true"><use href="#i-delete"/></svg>Supprimer</asp:LinkButton>
                 </div>
                 <p class="wd-note">Une IP fixe est recommandée pour tous les appareils ayant des règles AdGuard : AdGuard identifie les clients par leur IP, puisqu'il n'est pas lui-même le serveur DHCP.</p>
             </fieldset>
@@ -174,14 +174,14 @@
                     <fieldset class="wd-group">
                         <legend>Accès DNS</legend>
                         <p style="margin-top:0"><asp:Literal ID="litDnsAccess" runat="server" /></p>
-                        <asp:LinkButton ID="btnDnsBlock" runat="server" CssClass="wd-btn danger" OnClick="DnsBlock_Click" OnClientClick="return confirm('Refuser toute résolution DNS à cet appareil ? Il n\'aura plus accès à Internet par nom.');"><svg><use href="#i-ban"/></svg>Bloquer tout le DNS</asp:LinkButton>
-                        <asp:LinkButton ID="btnDnsUnblock" runat="server" CssClass="wd-btn primary" OnClick="DnsUnblock_Click"><svg><use href="#i-check"/></svg>Rétablir le DNS</asp:LinkButton>
+                        <asp:LinkButton ID="btnDnsBlock" runat="server" CssClass="wd-btn danger" OnClick="DnsBlock_Click" data-confirm="Refuser toute résolution DNS à cet appareil ? Il n'aura plus accès à Internet par nom."><svg aria-hidden="true"><use href="#i-ban"/></svg>Bloquer tout le DNS</asp:LinkButton>
+                        <asp:LinkButton ID="btnDnsUnblock" runat="server" CssClass="wd-btn primary" OnClick="DnsUnblock_Click"><svg aria-hidden="true"><use href="#i-check"/></svg>Rétablir le DNS</asp:LinkButton>
                     </fieldset>
                 </div>
             </div>
             <div class="wd-buttons">
-                <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="AgSave_Click"><svg><use href="#i-save"/></svg>Enregistrer dans AdGuard</asp:LinkButton>
-                <asp:LinkButton ID="btnAgDelete" runat="server" CssClass="wd-btn" OnClick="AgDelete_Click" OnClientClick="return confirm('Supprimer le client persistant AdGuard ? L\'appareil reviendra aux réglages globaux.');"><svg><use href="#i-delete"/></svg>Supprimer le client AdGuard</asp:LinkButton>
+                <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="AgSave_Click"><svg aria-hidden="true"><use href="#i-save"/></svg>Enregistrer dans AdGuard</asp:LinkButton>
+                <asp:LinkButton ID="btnAgDelete" runat="server" CssClass="wd-btn" OnClick="AgDelete_Click" data-confirm="Supprimer le client persistant AdGuard ? L'appareil reviendra aux réglages globaux."><svg aria-hidden="true"><use href="#i-delete"/></svg>Supprimer le client AdGuard</asp:LinkButton>
             </div>
         </asp:Panel>
     </div>
@@ -206,15 +206,15 @@
                     <label for="txtLbName">Renommer</label>
                     <div style="display:flex;gap:6px">
                         <asp:TextBox ID="txtLbName" runat="server" MaxLength="60" />
-                        <asp:LinkButton runat="server" CssClass="wd-btn" OnClick="LbRename_Click"><svg><use href="#i-edit"/></svg>Appliquer</asp:LinkButton>
+                        <asp:LinkButton runat="server" CssClass="wd-btn" OnClick="LbRename_Click"><svg aria-hidden="true"><use href="#i-edit"/></svg>Appliquer</asp:LinkButton>
                     </div>
                 </div>
             </fieldset>
             <fieldset class="wd-group">
                 <legend>Accès Internet (contrôle d'accès Livebox)</legend>
                 <p style="margin-top:0"><asp:Literal ID="litInet" runat="server" /></p>
-                <asp:LinkButton runat="server" CssClass="wd-btn danger" OnClick="InetBlock_Click" OnClientClick="return confirm('Couper l\'accès Internet de cet appareil via la Livebox ?');"><svg><use href="#i-ban"/></svg>Couper Internet</asp:LinkButton>
-                <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="InetAllow_Click"><svg><use href="#i-check"/></svg>Autoriser Internet</asp:LinkButton>
+                <asp:LinkButton runat="server" CssClass="wd-btn danger" OnClick="InetBlock_Click" data-confirm="Couper l'accès Internet de cet appareil via la Livebox ?"><svg aria-hidden="true"><use href="#i-ban"/></svg>Couper Internet</asp:LinkButton>
+                <asp:LinkButton runat="server" CssClass="wd-btn primary" OnClick="InetAllow_Click"><svg aria-hidden="true"><use href="#i-check"/></svg>Autoriser Internet</asp:LinkButton>
                 <p class="wd-note">Utilise le planificateur « contrôle d'accès » de la Livebox (API sysbus). Selon le modèle et la version du firmware, l'effet peut prendre une minute.</p>
             </fieldset>
         </asp:Panel>

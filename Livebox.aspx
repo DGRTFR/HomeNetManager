@@ -3,28 +3,28 @@
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Wifi_Click" CommandArgument="on"><svg><use href="#i-wifi"/></svg><span>Wi-Fi<br />activé</span></asp:LinkButton>
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Wifi_Click" CommandArgument="off" OnClientClick="return confirm('Couper le Wi-Fi de la Livebox ? Les appareils sans fil seront déconnectés.');"><svg><use href="#i-ban"/></svg><span>Wi-Fi<br />coupé</span></asp:LinkButton>
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Guest_Click" CommandArgument="on"><svg><use href="#i-users"/></svg><span>Wi-Fi invité<br />activé</span></asp:LinkButton>
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Guest_Click" CommandArgument="off"><svg><use href="#i-ban"/></svg><span>Wi-Fi invité<br />coupé</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Wifi_Click" CommandArgument="on"><svg aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi<br />activé</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Wifi_Click" CommandArgument="off" data-confirm="Couper le Wi-Fi de la Livebox ? Les appareils sans fil seront déconnectés."><svg aria-hidden="true"><use href="#i-ban"/></svg><span>Wi-Fi<br />coupé</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Guest_Click" CommandArgument="on"><svg aria-hidden="true"><use href="#i-users"/></svg><span>Wi-Fi invité<br />activé</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Guest_Click" CommandArgument="off"><svg aria-hidden="true"><use href="#i-ban"/></svg><span>Wi-Fi invité<br />coupé</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Sans fil</div>
     </div>
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <asp:LinkButton runat="server" CssClass="wd-rb danger" OnClick="Reboot_Click" OnClientClick="return confirm('Redémarrer la Livebox ? Internet sera coupé pendant 2 à 3 minutes.');"><svg><use href="#i-power"/></svg><span>Redémarrer<br />la Livebox</span></asp:LinkButton>
-            <a class="wd-rb" href="<%= A(AppConfig.LiveboxUrl) %>" target="_blank" rel="noopener"><svg><use href="#i-router"/></svg><span>Interface<br />Livebox</span></a>
+            <asp:LinkButton runat="server" CssClass="wd-rb danger" OnClick="Reboot_Click" data-confirm="Redémarrer la Livebox ? Internet sera coupé pendant 2 à 3 minutes."><svg aria-hidden="true"><use href="#i-power"/></svg><span>Redémarrer<br />la Livebox</span></asp:LinkButton>
+            <a class="wd-rb" href="<%= A(AppConfig.LiveboxUrl) %>" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-router"/></svg><span>Interface<br />Livebox</span></a>
         </div>
         <div class="wd-rgroup-label">Système</div>
     </div>
 </asp:Content>
 <asp:Content ContentPlaceHolderID="Main" runat="server">
 <% if (Error != null) { %>
-<div class="wd-window"><div class="wd-window-body"><div class="wd-empty"><svg class="wd-ico16"><use href="#i-warn"/></svg> <%= H(Error) %></div></div></div>
+<div class="wd-window"><div class="wd-window-body"><div class="wd-empty"><svg class="wd-ico16" aria-hidden="true"><use href="#i-warn"/></svg> <%= H(Error) %></div></div></div>
 <% } else { %>
 <div class="wd-grid wd-cols-3">
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-router"/></svg>Équipement</div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-router"/></svg>Équipement</div>
         <div class="wd-window-body">
             <dl class="wd-kv">
                 <dt>Modèle</dt><dd><%= H(Info.Manufacturer) %> <%= H(Info.Model) %></dd>
@@ -35,7 +35,7 @@
         </div>
     </div>
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-ping"/></svg>Connexion Internet</div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-ping"/></svg>Connexion Internet</div>
         <div class="wd-window-body">
             <dl class="wd-kv">
                 <dt>État</dt><dd><%= Led(Info.LinkState == "up", Info.LinkState) %> <%= H(Info.LinkState) %></dd>
@@ -47,7 +47,7 @@
         </div>
     </div>
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-wifi"/></svg>Wi-Fi</div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-wifi"/></svg>Wi-Fi</div>
         <div class="wd-window-body">
             <dl class="wd-kv">
                 <dt>Wi-Fi principal</dt><dd><%= Led(Info.WifiEnabled, "") %> <%= Info.WifiEnabled ? "Activé" : "Désactivé" %></dd>
@@ -60,7 +60,7 @@
 </div>
 
 <div class="wd-window">
-    <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-users"/></svg>Appareils connus de la Livebox</div>
+    <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-users"/></svg>Appareils connus de la Livebox</div>
     <div class="wd-toolbar">
         <div class="search"><input type="search" data-filter="tblLb" placeholder="Rechercher…" /></div>
         <select data-filter-table="tblLb" data-attr="state"><option value="">Tous</option><option value="online">Connectés</option><option value="offline">Déconnectés</option></select>

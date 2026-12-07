@@ -48,36 +48,75 @@ public static class DhcpService
     {
         using (PowerShell ps = PowerShell.Create())
         {
-            ps.AddCommand("Import-Module").AddParameter("Name", "DhcpServer").AddParameter("ErrorAction", "Stop");
-            ps.AddStatement();
-            ps.AddCommand(command);
-            if (!IsLocalServer) ps.AddParameter("ComputerName", AppConfig.DhcpServer);
-            for (int i = 0; i + 1 < args.Length; i += 2)
-            {
-                string name = (string)args[i];
-                object value = args[i + 1];
-                if (value == null) continue;
-                if (value is bool)
-                {
-                    if ((bool)value) ps.AddParameter(name);
-                    continue;
-                }
-                ps.AddParameter(name, value);
-            }
-            ps.AddParameter("ErrorAction", "Stop");
-            Collection<PSObject> result;
+            object session = null;
             try
             {
-                result = ps.Invoke();
+                if (AppConfig.DhcpUser.Length > 0)
+                {
+                    System.Security.SecureString pwd = new System.Security.SecureString();
+                    foreach (char c in AppConfig.DhcpPassword) pwd.AppendChar(c);
+                    pwd.MakeReadOnly();
+                    ps.AddCommand("New-CimSession")
+                        .AddParameter("ComputerName", IsLocalServer ? "localhost" : AppConfig.DhcpServer)
+                        .AddParameter("Credential", new PSCredential(AppConfig.DhcpUser, pwd))
+                        .AddParameter("ErrorAction", "Stop");
+                    Collection<PSObject> s = Invoke(ps, "New-CimSession");
+                    if (s.Count == 0) throw new InvalidOperationException("New-CimSession : aucune session créée");
+                    session = s[0];
+                    ps.Commands.Clear();
+                }
+
+                ps.AddCommand("Import-Module").AddParameter("Name", "DhcpServer").AddParameter("ErrorAction", "Stop");
+                ps.AddStatement();
+                ps.AddCommand(command);
+                if (session != null) ps.AddParameter("CimSession", session);
+                else if (!IsLocalServer) ps.AddParameter("ComputerName", AppConfig.DhcpServer);
+                for (int i = 0; i + 1 < args.Length; i += 2)
+                {
+                    string name = (string)args[i];
+                    object value = args[i + 1];
+                    if (value == null) continue;
+                    if (value is bool)
+                    {
+                        if ((bool)value) ps.AddParameter(name);
+                        continue;
+                    }
+                    ps.AddParameter(name, value);
+                }
+                ps.AddParameter("ErrorAction", "Stop");
+                return Invoke(ps, command);
             }
-            catch (RuntimeException ex)
+            finally
             {
-                throw new InvalidOperationException(command + " : " + (ex.ErrorRecord != null ? Describe(ex.ErrorRecord) : ex.Message), ex);
+                if (session != null)
+                {
+                    try
+                    {
+                        ps.Commands.Clear();
+                        ps.Streams.Error.Clear();
+                        ps.AddCommand("Remove-CimSession").AddParameter("CimSession", session);
+                        ps.Invoke();
+                    }
+                    catch { }
+                }
             }
-            if (ps.HadErrors && ps.Streams.Error.Count > 0)
-                throw new InvalidOperationException(command + " : " + string.Join(" ; ", ps.Streams.Error.Select(Describe).ToArray()));
-            return result;
         }
+    }
+
+    static Collection<PSObject> Invoke(PowerShell ps, string command)
+    {
+        Collection<PSObject> result;
+        try
+        {
+            result = ps.Invoke();
+        }
+        catch (RuntimeException ex)
+        {
+            throw new InvalidOperationException(command + " : " + (ex.ErrorRecord != null ? Describe(ex.ErrorRecord) : ex.Message), ex);
+        }
+        if (ps.HadErrors && ps.Streams.Error.Count > 0)
+            throw new InvalidOperationException(command + " : " + string.Join(" ; ", ps.Streams.Error.Select(Describe).ToArray()));
+        return result;
     }
 
     static bool IsLocalServer
@@ -285,6 +324,6 @@ public static class DhcpService
     public static string Test()
     {
         List<DhcpScope> s = GetScopes();
-        return s.Count + " étendue(s) sur " + AppConfig.DhcpServer + (IsLocalServer ? " (local)" : "") + ", identité " + System.Security.Principal.WindowsIdentity.GetCurrent().Name;
+        return s.Count + " étendue(s) sur " + AppConfig.DhcpServer + (IsLocalServer ? " (local)" : "") + ", identité " + (AppConfig.DhcpUser.Length > 0 ? AppConfig.DhcpUser + " (session CIM)" : System.Security.Principal.WindowsIdentity.GetCurrent().Name);
     }
 }

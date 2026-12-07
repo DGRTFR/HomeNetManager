@@ -28,6 +28,9 @@ public partial class SiteMaster : MasterPage, IAppMaster
     {
         pnlMessage.Visible = true;
         pnlMessage.CssClass = "wd-msg " + (error ? "err" : "ok");
+        pnlMessage.Attributes["role"] = error ? "alert" : "status";
+        if (error) pnlMessage.Attributes.Remove("data-toast");
+        else pnlMessage.Attributes["data-toast"] = "1";
         litMessage.Text = "<svg class=\"wd-ico16\"><use href=\"#" + (error ? "i-warn" : "i-info") + "\"/></svg><span>" + HttpUtility.HtmlEncode(text) + "</span>";
     }
 

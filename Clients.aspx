@@ -3,15 +3,15 @@
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <a class="wd-rb" href="Client.aspx?new=1"><svg><use href="#i-add"/></svg><span>Nouvel<br />appareil</span></a>
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Export_Click" ToolTip="Exporter la liste au format CSV (Excel)"><svg><use href="#i-export"/></svg><span>Exporter<br />CSV</span></asp:LinkButton>
+            <a class="wd-rb" href="Client.aspx?new=1"><svg aria-hidden="true"><use href="#i-add"/></svg><span>Nouvel<br />appareil</span></a>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Export_Click" ToolTip="Exporter la liste au format CSV (Excel)"><svg aria-hidden="true"><use href="#i-export"/></svg><span>Exporter<br />CSV</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Clients</div>
     </div>
 </asp:Content>
 <asp:Content ContentPlaceHolderID="Main" runat="server">
 <div class="wd-window">
-    <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-users"/></svg>Liste des appareils<span class="right">Double-clic ou Entrée sur une ligne pour ouvrir la fiche</span></div>
+    <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-users"/></svg>Liste des appareils<span class="right">Double-clic ou Entrée sur une ligne pour ouvrir la fiche</span></div>
     <div class="wd-toolbar">
         <div class="search"><input type="search" data-filter="tblClients" placeholder="Rechercher (nom, IP, MAC, propriétaire…)" autofocus /></div>
         <label>État</label>
@@ -97,6 +97,6 @@
     <div class="wd-table-footer"><span data-count-for="tblClients"></span><span><%= Snap.Clients.Count(c => c.Online) %> en ligne</span><span><%= Snap.Clients.Count(c => !c.Approved) %> non validé(s)</span></div>
 </div>
 <% foreach (KeyValuePair<string, string> err in Snap.Errors) { %>
-<div class="wd-msg err" style="margin:0 0 8px"><svg class="wd-ico16"><use href="#i-warn"/></svg><span><b><%= H(err.Key) %></b> : <%= H(err.Value) %></span></div>
+<div class="wd-msg err" style="margin:0 0 8px"><svg class="wd-ico16" aria-hidden="true"><use href="#i-warn"/></svg><span><b><%= H(err.Key) %></b> : <%= H(err.Value) %></span></div>
 <% } %>
 </asp:Content>

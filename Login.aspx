@@ -4,6 +4,8 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") || "light dark"; } catch (e) { }</script>
     <title><%: AppConfig.AppTitle %> - Connexion</title>
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/windev.css") %>" />
 </head>
@@ -17,17 +19,17 @@
 
 <div class="wd-dialog">
     <div class="wd-titlebar">
-        <svg class="wd-ico16"><use href="#i-app"/></svg>
+        <svg class="wd-ico16" aria-hidden="true"><use href="#i-app"/></svg>
         <span class="wd-title"><%: AppConfig.AppTitle %> - <%: Setup ? "Création du compte" : "Connexion" %></span>
         <span class="wd-winbtns"><i class="x">&#215;</i></span>
     </div>
     <div class="wd-dialog-body">
-        <svg class="wd-dialog-icon"><use href="#i-key"/></svg>
+        <svg class="wd-dialog-icon" aria-hidden="true"><use href="#i-key"/></svg>
         <div class="wd-dialog-content">
             <p class="wd-dialog-intro"><%: Setup ? "Premier lancement : choisis l'identifiant et le mot de passe qui protégeront l'application." : "Saisis ton identifiant et ton mot de passe." %></p>
 
             <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="wd-msg err" EnableViewState="false">
-                <svg class="wd-ico16"><use href="#i-warn"/></svg><span><asp:Literal ID="litError" runat="server" EnableViewState="false" /></span>
+                <svg class="wd-ico16" aria-hidden="true"><use href="#i-warn"/></svg><span><asp:Literal ID="litError" runat="server" EnableViewState="false" /></span>
             </asp:Panel>
 
             <asp:Panel ID="pnlLogin" runat="server" DefaultButton="btnLogin">

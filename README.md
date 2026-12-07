@@ -32,7 +32,8 @@ Le projet n'a aucune dépendance NuGet : il est de type « Site Web », compilé
 
 | Clé | Exemple | Rôle |
 |---|---|---|
-| `Dhcp.Server` | `srv-dc01` | Nom du serveur DHCP (`localhost` si c'est la même machine) |
+| `Dhcp.Server` | `localhost` | Nom du serveur DHCP (`localhost` si c'est la même machine) |
+| `Dhcp.User` / `Dhcp.Password` | `GSLSRV01\\admin-dhcp` | Facultatif : compte utilisé pour piloter le DHCP via une session CIM (WinRM), si l'identité du pool IIS est refusée |
 | `AdGuard.Url` / `User` / `Password` | `http://192.168.1.2:3000` | Interface web d'AdGuard Home |
 | `Livebox.Url` / `Password` | `http://192.168.1.1` | Mot de passe admin de la Livebox |
 | `Livebox.DevicesExpression` | `lan and not self` | Filtre sysbus des appareils, à ajuster selon le modèle |
@@ -50,6 +51,7 @@ Pour éviter de laisser les mots de passe en clair, chiffrer la section après r
 - **AdGuard identifie les appareils par leur IP**, puisque ce n'est pas lui qui distribue les adresses. Les règles par appareil supposent donc une IP stable : crée une réservation DHCP dans l'onglet DHCP de la fiche avant de régler le filtrage.
 - **MAC aléatoires** : iOS, Android et Windows utilisent par défaut une adresse « privée » par réseau Wi-Fi. Ces appareils sont signalés dans l'application. Désactive l'adresse privée sur ton réseau pour pouvoir les suivre.
 - **Livebox** : l'API sysbus n'est pas documentée par Orange. Les appels utilisés sont ceux de l'interface web des Livebox 4, 5, 6 et 7. Le contrôle d'accès Internet (planificateur `ToD`) peut se comporter différemment selon le firmware.
+- **Thème** : clair, sombre ou système, au choix dans Paramètres → Affichage (mémorisé par navigateur).
 - **Raccourcis** : clic sur un en-tête pour trier, ↑/↓ pour naviguer, Entrée ou double-clic pour ouvrir, Échap pour vider la recherche.
 
 ## Structure

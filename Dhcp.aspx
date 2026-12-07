@@ -2,12 +2,12 @@
 <asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">Serveur DHCP · <%: AppConfig.DhcpServer %></asp:Content>
 <asp:Content ContentPlaceHolderID="Main" runat="server">
 <% if (Error != null) { %>
-<div class="wd-window"><div class="wd-window-body"><div class="wd-empty"><svg class="wd-ico16"><use href="#i-warn"/></svg> <%= H(Error) %></div>
+<div class="wd-window"><div class="wd-window-body"><div class="wd-empty"><svg class="wd-ico16" aria-hidden="true"><use href="#i-warn"/></svg> <%= H(Error) %></div>
 <p class="wd-note">Le compte du pool d'applications IIS doit être membre du groupe « Administrateurs DHCP » et le module PowerShell DhcpServer (RSAT) doit être installé sur la machine qui héberge le site.</p></div></div>
 <% } else { %>
 
 <div class="wd-window">
-    <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-dhcp"/></svg>Étendues IPv4</div>
+    <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-dhcp"/></svg>Étendues IPv4</div>
     <div class="wd-table-wrap auto">
         <table class="wd-table" id="tblScopes">
             <thead><tr><th data-type="ip">Étendue</th><th data-type="text">Nom</th><th data-type="text">Plage</th><th data-type="text">Masque</th><th data-type="text">État</th><th data-type="text">Durée du bail</th><th data-type="num" class="num">Utilisées</th><th data-type="num" class="num">Libres</th><th data-type="num" class="num">Réservées</th><th data-type="num">Occupation</th></tr></thead>
@@ -33,7 +33,7 @@
 
 <div class="wd-grid wd-cols-2">
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-users"/></svg>Baux<span class="right"><%= H(Scope) %></span></div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-users"/></svg>Baux<span class="right"><%= H(Scope) %></span></div>
         <div class="wd-toolbar">
             <div class="search"><input type="search" data-filter="tblLeases" placeholder="Rechercher…" /></div>
             <select data-filter-table="tblLeases" data-attr="kind"><option value="">Tous</option><option value="active">Actifs</option><option value="res">Réservations</option><option value="other">Autres états</option></select>
@@ -63,7 +63,7 @@
     </div>
 
     <div class="wd-window">
-        <div class="wd-window-title"><svg class="wd-ico16"><use href="#i-save"/></svg>Réservations<span class="right"><%= H(Scope) %></span></div>
+        <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-save"/></svg>Réservations<span class="right"><%= H(Scope) %></span></div>
         <div class="wd-toolbar">
             <div class="search"><input type="search" data-filter="tblRes" placeholder="Rechercher…" /></div>
         </div>
@@ -77,7 +77,7 @@
                     <td><a href="Client.aspx?mac=<%= U(r.Mac) %>&amp;tab=dhcp"><%= H(r.Name) %></a></td>
                     <td class="mono"><%= H(r.Mac) %></td>
                     <td><%= H(r.Description) %></td>
-                    <td class="actions"><button type="submit" class="wd-btn" name="delres" value="<%= A(r.Mac) %>" onclick="return confirm('Supprimer la réservation <%= A(r.IPAddress) %> ?');" title="Supprimer"><svg><use href="#i-delete"/></svg></button></td>
+                    <td class="actions"><button type="submit" class="wd-btn" name="delres" value="<%= A(r.Mac) %>" data-confirm="Supprimer la réservation <%= A(r.IPAddress) %> ?" data-danger="1" title="Supprimer"><svg aria-hidden="true"><use href="#i-delete"/></svg></button></td>
                 </tr>
                 <% } %>
                 </tbody>
