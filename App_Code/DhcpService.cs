@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
-using System.Diagnostics;
-using System.Globalization;
-using System.Text;
+using System.Management.Automation;
 
 public class DhcpScope
 {
@@ -45,101 +44,70 @@ public class DhcpReservation
 
 public static class DhcpService
 {
-    static string Quote(object value)
+    static Collection<PSObject> Run(string command, params object[] args)
     {
-        if (value is int || value is long) return Convert.ToString(value, CultureInfo.InvariantCulture);
-        return "'" + (value == null ? "" : value.ToString()).Replace("'", "''") + "'";
-    }
-
-    static string Command(string command, object[] args)
-    {
-        StringBuilder sb = new StringBuilder(command);
-        sb.Append(" -ComputerName ").Append(Quote(AppConfig.DhcpServer));
-        for (int i = 0; i + 1 < args.Length; i += 2)
+        using (PowerShell ps = PowerShell.Create())
         {
-            string name = (string)args[i];
-            object value = args[i + 1];
-            if (value == null) continue;
-            if (value is bool)
+            ps.AddCommand("Import-Module").AddParameter("Name", "DhcpServer").AddParameter("ErrorAction", "Stop");
+            ps.AddStatement();
+            ps.AddCommand(command);
+            ps.AddParameter("ComputerName", AppConfig.DhcpServer);
+            for (int i = 0; i + 1 < args.Length; i += 2)
             {
-                if ((bool)value) sb.Append(" -").Append(name);
-                continue;
+                string name = (string)args[i];
+                object value = args[i + 1];
+                if (value == null) continue;
+                if (value is bool)
+                {
+                    if ((bool)value) ps.AddParameter(name);
+                    continue;
+                }
+                ps.AddParameter(name, value);
             }
-            sb.Append(" -").Append(name).Append(' ').Append(Quote(value));
-        }
-        sb.Append(" -ErrorAction Stop");
-        return sb.ToString();
-    }
-
-    static string Exec(string pipeline)
-    {
-        string script =
-            "$ErrorActionPreference='Stop';" +
-            "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
-            "try{Import-Module DhcpServer -ErrorAction Stop;" +
-            "$r=@(" + pipeline + ");" +
-            "if($r.Count -eq 0){'[]'}else{ConvertTo-Json -InputObject $r -Depth 3 -Compress}" +
-            "}catch{[Console]::Error.WriteLine($_.Exception.Message);exit 1}";
-
-        string exe = Environment.ExpandEnvironmentVariables(@"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe");
-        if (Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess)
-            exe = Environment.ExpandEnvironmentVariables(@"%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe");
-
-        ProcessStartInfo psi = new ProcessStartInfo(exe,
-            "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes(script)));
-        psi.UseShellExecute = false;
-        psi.CreateNoWindow = true;
-        psi.RedirectStandardOutput = true;
-        psi.RedirectStandardError = true;
-        psi.StandardOutputEncoding = Encoding.UTF8;
-
-        using (Process p = Process.Start(psi))
-        {
-            System.Threading.Tasks.Task<string> err = p.StandardError.ReadToEndAsync();
-            string output = p.StandardOutput.ReadToEnd();
-            if (!p.WaitForExit(60000))
+            ps.AddParameter("ErrorAction", "Stop");
+            Collection<PSObject> result;
+            try
             {
-                try { p.Kill(); } catch { }
-                throw new TimeoutException("PowerShell DHCP : délai dépassé");
+                result = ps.Invoke();
             }
-            string error = err.Result.Trim();
-            if (p.ExitCode != 0)
-                throw new InvalidOperationException("DHCP : " + (error.Length > 0 ? error : "PowerShell a échoué (code " + p.ExitCode + ")"));
-            return output.Trim();
+            catch (RuntimeException ex)
+            {
+                throw new InvalidOperationException(command + " : " + ex.Message, ex);
+            }
+            if (ps.HadErrors && ps.Streams.Error.Count > 0)
+                throw new InvalidOperationException(command + " : " + string.Join(" ; ", ps.Streams.Error.Select(e => e.ToString()).ToArray()));
+            return result;
         }
     }
 
-    static object[] Query(string command, string select, params object[] args)
+    static object Raw(PSObject o, string name)
     {
-        string json = Exec(Command(command, args) + (select != null ? " | Select-Object " + select : ""));
-        object parsed = Json.Parse(json);
-        object[] arr = Json.Arr(parsed);
-        if (arr.Length == 0 && Json.Obj(parsed) != null) return new object[] { parsed };
-        return arr;
+        PSPropertyInfo p = o.Properties[name];
+        if (p == null) return null;
+        object v;
+        try { v = p.Value; } catch { return null; }
+        PSObject inner = v as PSObject;
+        return inner != null ? inner.BaseObject : v;
     }
 
-    static void Do(string command, params object[] args)
+    static string P(PSObject o, string name)
     {
-        Exec(Command(command, args) + " | Out-Null");
+        object v = Raw(o, name);
+        return v == null ? "" : v.ToString();
     }
 
-    static string S(string name)
+    static DateTime? D(PSObject o, string name)
     {
-        return "@{n='" + name + "';e={[string]$_." + name + "}}";
-    }
-
-    static string Fields(params string[] names)
-    {
-        return string.Join(",", names.Select(S).ToArray());
-    }
-
-    static DateTime? D(object o, string name)
-    {
-        string v = Json.Str(o, name);
-        DateTime d;
-        if (v.Length > 0 && DateTime.TryParse(v, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out d))
-            return d.Kind == DateTimeKind.Utc ? d.ToLocalTime() : d;
+        object v = Raw(o, name);
+        if (v is DateTime) return (DateTime)v;
         return null;
+    }
+
+    static double N(PSObject o, string name)
+    {
+        object v = Raw(o, name);
+        if (v == null) return 0;
+        try { return Convert.ToDouble(v); } catch { return 0; }
     }
 
     public static List<DhcpScope> GetScopes()
@@ -147,33 +115,31 @@ public static class DhcpService
         return AppCache.Get("hn:dhcp:scopes", delegate
         {
             List<DhcpScope> scopes = new List<DhcpScope>();
-            string sel = Fields("ScopeId", "Name", "SubnetMask", "StartRange", "EndRange", "State") + ",@{n='LeaseSeconds';e={[long]$_.LeaseDuration.TotalSeconds}}";
-            foreach (object o in Query("Get-DhcpServerv4Scope", sel))
+            foreach (PSObject o in Run("Get-DhcpServerv4Scope"))
             {
-                long secs = Json.Long(o, "LeaseSeconds");
+                object ld = Raw(o, "LeaseDuration");
                 scopes.Add(new DhcpScope
                 {
-                    ScopeId = Json.Str(o, "ScopeId"),
-                    Name = Json.Str(o, "Name"),
-                    SubnetMask = Json.Str(o, "SubnetMask"),
-                    StartRange = Json.Str(o, "StartRange"),
-                    EndRange = Json.Str(o, "EndRange"),
-                    State = Json.Str(o, "State"),
-                    LeaseDuration = secs > 0 ? NetTools.FormatDuration(TimeSpan.FromSeconds(secs)) : ""
+                    ScopeId = P(o, "ScopeId"),
+                    Name = P(o, "Name"),
+                    SubnetMask = P(o, "SubnetMask"),
+                    StartRange = P(o, "StartRange"),
+                    EndRange = P(o, "EndRange"),
+                    State = P(o, "State"),
+                    LeaseDuration = ld is TimeSpan ? NetTools.FormatDuration((TimeSpan)ld) : P(o, "LeaseDuration")
                 });
             }
             try
             {
-                string ssel = Fields("ScopeId") + ",@{n='Free';e={[long]$_.Free}},@{n='InUse';e={[long]$_.InUse}},@{n='Reserved';e={[long]$_.Reserved}},@{n='Pct';e={[double]$_.PercentageInUse}}";
-                foreach (object s in Query("Get-DhcpServerv4ScopeStatistics", ssel))
+                foreach (PSObject s in Run("Get-DhcpServerv4ScopeStatistics"))
                 {
-                    string id = Json.Str(s, "ScopeId");
+                    string id = P(s, "ScopeId");
                     DhcpScope sc = scopes.FirstOrDefault(x => x.ScopeId == id);
                     if (sc == null) continue;
-                    sc.Free = (int)Json.Long(s, "Free");
-                    sc.InUse = (int)Json.Long(s, "InUse");
-                    sc.Reserved = (int)Json.Long(s, "Reserved");
-                    sc.PercentInUse = Json.Dbl(s, "Pct");
+                    sc.Free = (int)N(s, "Free");
+                    sc.InUse = (int)N(s, "InUse");
+                    sc.Reserved = (int)N(s, "Reserved");
+                    sc.PercentInUse = N(s, "PercentageInUse");
                 }
             }
             catch { }
@@ -186,21 +152,19 @@ public static class DhcpService
         return AppCache.Get("hn:dhcp:leases", delegate
         {
             List<DhcpLease> all = new List<DhcpLease>();
-            string sel = Fields("IPAddress", "ScopeId", "ClientId", "HostName", "AddressState", "Description")
-                + ",@{n='Expiry';e={if($_.LeaseExpiryTime){$_.LeaseExpiryTime.ToString('o')}else{''}}}";
             foreach (DhcpScope sc in GetScopes())
             {
-                foreach (object o in Query("Get-DhcpServerv4Lease", sel, "ScopeId", sc.ScopeId, "AllLeases", true))
+                foreach (PSObject o in Run("Get-DhcpServerv4Lease", "ScopeId", sc.ScopeId, "AllLeases", true))
                 {
                     all.Add(new DhcpLease
                     {
-                        IPAddress = Json.Str(o, "IPAddress"),
-                        ScopeId = Json.Str(o, "ScopeId"),
-                        Mac = NetTools.NormalizeMac(Json.Str(o, "ClientId")),
-                        HostName = Json.Str(o, "HostName"),
-                        AddressState = Json.Str(o, "AddressState"),
-                        Expiry = D(o, "Expiry"),
-                        Description = Json.Str(o, "Description")
+                        IPAddress = P(o, "IPAddress"),
+                        ScopeId = P(o, "ScopeId"),
+                        Mac = NetTools.NormalizeMac(P(o, "ClientId")),
+                        HostName = P(o, "HostName"),
+                        AddressState = P(o, "AddressState"),
+                        Expiry = D(o, "LeaseExpiryTime"),
+                        Description = P(o, "Description")
                     });
                 }
             }
@@ -213,19 +177,18 @@ public static class DhcpService
         return AppCache.Get("hn:dhcp:reservations", delegate
         {
             List<DhcpReservation> all = new List<DhcpReservation>();
-            string sel = Fields("IPAddress", "ScopeId", "ClientId", "Name", "Description", "Type");
             foreach (DhcpScope sc in GetScopes())
             {
-                foreach (object o in Query("Get-DhcpServerv4Reservation", sel, "ScopeId", sc.ScopeId))
+                foreach (PSObject o in Run("Get-DhcpServerv4Reservation", "ScopeId", sc.ScopeId))
                 {
                     all.Add(new DhcpReservation
                     {
-                        IPAddress = Json.Str(o, "IPAddress"),
-                        ScopeId = Json.Str(o, "ScopeId"),
-                        Mac = NetTools.NormalizeMac(Json.Str(o, "ClientId")),
-                        Name = Json.Str(o, "Name"),
-                        Description = Json.Str(o, "Description"),
-                        Type = Json.Str(o, "Type")
+                        IPAddress = P(o, "IPAddress"),
+                        ScopeId = P(o, "ScopeId"),
+                        Mac = NetTools.NormalizeMac(P(o, "ClientId")),
+                        Name = P(o, "Name"),
+                        Description = P(o, "Description"),
+                        Type = P(o, "Type")
                     });
                 }
             }
@@ -250,11 +213,12 @@ public static class DhcpService
 
     public static string SuggestFreeIp(string scopeId)
     {
-        string json = Exec(Command("Get-DhcpServerv4FreeIPAddress", new object[] { "ScopeId", scopeId, "NumAddress", 1 }) + " | ForEach-Object { [string]$_ }");
-        object[] arr = Json.Arr(Json.Parse(json));
-        if (arr.Length > 0 && arr[0] != null) return arr[0].ToString();
-        string single = json.Trim('"', ' ');
-        return NetTools.IsIPv4(single) ? single : "";
+        foreach (PSObject o in Run("Get-DhcpServerv4FreeIPAddress", "ScopeId", scopeId, "NumAddress", 1))
+        {
+            object b = o.BaseObject;
+            if (b != null && b.ToString().Length > 0) return b.ToString();
+        }
+        return "";
     }
 
     public static void SaveReservation(string ip, string mac, string name, string description)
@@ -268,12 +232,12 @@ public static class DhcpService
         DhcpReservation existing = GetReservations().FirstOrDefault(r => r.Mac == NetTools.NormalizeMac(mac));
         if (existing != null && existing.IPAddress == ip)
         {
-            Do("Set-DhcpServerv4Reservation", "IPAddress", ip, "Name", string.IsNullOrEmpty(name) ? dmac : name, "Description", description ?? "");
+            Run("Set-DhcpServerv4Reservation", "IPAddress", ip, "Name", name ?? "", "Description", description ?? "");
         }
         else
         {
-            if (existing != null) Do("Remove-DhcpServerv4Reservation", "ScopeId", existing.ScopeId, "ClientId", dmac);
-            Do("Add-DhcpServerv4Reservation", "ScopeId", scope, "IPAddress", ip, "ClientId", dmac,
+            if (existing != null) Run("Remove-DhcpServerv4Reservation", "ScopeId", existing.ScopeId, "ClientId", dmac);
+            Run("Add-DhcpServerv4Reservation", "ScopeId", scope, "IPAddress", ip, "ClientId", dmac,
                 "Name", string.IsNullOrEmpty(name) ? dmac : name, "Description", description ?? "", "Type", "Dhcp");
         }
         AppCache.Clear();
@@ -283,13 +247,13 @@ public static class DhcpService
     {
         DhcpReservation existing = GetReservations().FirstOrDefault(r => r.Mac == NetTools.NormalizeMac(mac));
         if (existing == null) return;
-        Do("Remove-DhcpServerv4Reservation", "ScopeId", existing.ScopeId, "ClientId", NetTools.DhcpMac(mac));
+        Run("Remove-DhcpServerv4Reservation", "ScopeId", existing.ScopeId, "ClientId", NetTools.DhcpMac(mac));
         AppCache.Clear();
     }
 
     public static void RemoveLease(string ip)
     {
-        Do("Remove-DhcpServerv4Lease", "IPAddress", ip);
+        Run("Remove-DhcpServerv4Lease", "IPAddress", ip);
         AppCache.Clear();
     }
 

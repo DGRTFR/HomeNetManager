@@ -1,6 +1,6 @@
 # HomeNet Manager
 
-Application web ASP.NET WebForms (.aspx, C#, .NET Framework 4.8). Elle centralise la gestion du réseau de la maison, avec une interface dans le style WinDev : ruban, fenêtres, tables triables, onglets et barre d'état.
+Application web ASP.NET WebForms (.aspx, C#, .NET Framework 4.7.2 ou plus). Elle centralise la gestion du réseau de la maison, avec une interface dans le style WinDev : ruban, fenêtres, tables triables, onglets et barre d'état.
 
 | Source | Connexion | Ce qu'on peut faire |
 |---|---|---|
@@ -16,7 +16,7 @@ Le projet n'a aucune dépendance NuGet : il est de type « Site Web », compilé
 ## Installation (sur le Windows Server ou une machine du domaine)
 
 1. **Prérequis**
-   - IIS avec *ASP.NET 4.8* et *Authentification Windows* :
+   - IIS avec *ASP.NET 4.x* et *Authentification Windows* :
      `Install-WindowsFeature Web-Server, Web-Asp-Net45, Web-Windows-Auth, Web-Mgmt-Console`
    - Module PowerShell DHCP : déjà présent sur le serveur DHCP. Sur une autre machine :
      `Install-WindowsFeature RSAT-DHCP`
