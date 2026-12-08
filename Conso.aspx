@@ -13,7 +13,7 @@
 </div>
 
 <div class="wd-window">
-    <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-ping"/></svg>Débit en direct<span class="right"><span class="wd-legend rx">Réception</span><span class="wd-legend tx">Envoi</span><span id="liveStatus">mesure toutes les 3 s</span></span></div>
+    <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-ping"/></svg>Débit en direct<span class="right"><span class="wd-legend rx">Réception</span><span class="wd-legend tx">Envoi</span><span id="liveStatus">moyenne glissante sur 10 s</span></span></div>
     <div class="wd-window-body">
         <svg id="liveChart" class="wd-live" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Débit Internet des 3 dernières minutes">
             <line x1="0" y1="35" x2="600" y2="35" class="grid" /><line x1="0" y1="70" x2="600" y2="70" class="grid" /><line x1="0" y1="105" x2="600" y2="105" class="grid" />
