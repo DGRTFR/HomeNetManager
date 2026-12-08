@@ -78,6 +78,19 @@ public class BasePage : Page
         return d.Value.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
     }
 
+    public static string Asset(string virtualPath)
+    {
+        string url = System.Web.VirtualPathUtility.ToAbsolute(virtualPath);
+        try
+        {
+            string file = System.Web.Hosting.HostingEnvironment.MapPath(virtualPath);
+            if (file != null && System.IO.File.Exists(file))
+                url += "?v=" + System.IO.File.GetLastWriteTimeUtc(file).Ticks.ToString(CultureInfo.InvariantCulture);
+        }
+        catch { }
+        return url;
+    }
+
     public static string Badge(string text, string kind)
     {
         if (string.IsNullOrEmpty(text)) return "";

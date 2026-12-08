@@ -13,11 +13,11 @@
 </div>
 
 <div class="wd-window">
-    <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-ping"/></svg>Débit en direct<span class="right"><span class="wd-legend rx">Réception</span><span class="wd-legend tx">Envoi</span><span id="liveStatus">moyenne glissante sur 10 s</span></span></div>
+    <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-ping"/></svg>Débit en direct<span class="right"><span class="wd-legend rx">Réception</span> <span class="wd-legend tx">Envoi</span> · <span id="liveStatus">moyenne glissante sur 10 s</span></span></div>
     <div class="wd-window-body">
         <svg id="liveChart" class="wd-live" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Débit Internet des 3 dernières minutes">
-            <line x1="0" y1="35" x2="600" y2="35" class="grid" /><line x1="0" y1="70" x2="600" y2="70" class="grid" /><line x1="0" y1="105" x2="600" y2="105" class="grid" />
-            <polyline id="liveRx" class="rx" points="" /><polyline id="liveTx" class="tx" points="" />
+            <line x1="0" y1="35" x2="600" y2="35" class="grid" stroke="#7f8c9a" stroke-opacity=".25" /><line x1="0" y1="70" x2="600" y2="70" class="grid" stroke="#7f8c9a" stroke-opacity=".25" /><line x1="0" y1="105" x2="600" y2="105" class="grid" stroke="#7f8c9a" stroke-opacity=".25" />
+            <polyline id="liveRx" class="rx" points="" fill="none" stroke="#3f8fd2" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" /><polyline id="liveTx" class="tx" points="" fill="none" stroke="#ec8f2a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
         </svg>
         <div class="wd-live-scale"><span id="liveMax"></span><span>3 dernières minutes</span></div>
     </div>
@@ -71,6 +71,6 @@
     </div>
     <div class="wd-table-footer"><span>Mesures depuis le <%= Date(Data.Since) %></span><span>Dernière mesure : <%= Date(Data.LastTime) %></span><span>Interface Livebox : <span class="mono"><%= H(Data.Interface) %></span></span><% if (UsageService.LastError != null) { %><span style="color:var(--wd-err)"><%= H(UsageService.LastError) %></span><% } %></div>
 </div>
-<script src="<%= ResolveUrl("~/Scripts/conso.js") %>" defer></script>
+<script src="<%= BasePage.Asset("~/Scripts/conso.js") %>" defer></script>
 <% } %>
 </asp:Content>

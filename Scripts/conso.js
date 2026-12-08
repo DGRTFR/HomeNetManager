@@ -52,6 +52,7 @@
         var last = raw.length ? raw[raw.length - 1] : null;
         if (last && d.t <= last.t) return;
         if (last && (d.rx < last.rx || d.tx < last.tx)) raw = [];
+        last = raw.length ? raw[raw.length - 1] : null;
         if (last && raw.length && d.rx === last.rx && d.tx === last.tx) {
             if (d.t - last.t > windowMs * 2) push(0, 0);
             else if (rx.length) push(rx[rx.length - 1], tx[tx.length - 1]);
@@ -63,7 +64,7 @@
         var first = raw[0];
         var seconds = (d.t - first.t) / 1000;
         if (seconds <= 0) return;
-        push((d.rx - first.rx) * 8 / seconds, (d.tx - first.tx) * 8 / seconds);
+        push(Math.max(0, (d.rx - first.rx) * 8 / seconds), Math.max(0, (d.tx - first.tx) * 8 / seconds));
     }
 
     function schedule() {
