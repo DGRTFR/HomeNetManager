@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Management.Automation;
+using System.Management.Automation.Runspaces;
 
 public class DhcpScope
 {
@@ -44,10 +45,35 @@ public class DhcpReservation
 
 public static class DhcpService
 {
+    static readonly object PoolSync = new object();
+    static RunspacePool pool;
+
+    static RunspacePool Pool
+    {
+        get
+        {
+            lock (PoolSync)
+            {
+                if (pool == null || pool.RunspacePoolStateInfo.State != RunspacePoolState.Opened)
+                {
+                    InitialSessionState iss = InitialSessionState.CreateDefault();
+                    iss.ImportPSModule(new[] { "DhcpServer" });
+                    RunspacePool p = RunspaceFactory.CreateRunspacePool(iss);
+                    p.SetMinRunspaces(1);
+                    p.SetMaxRunspaces(4);
+                    p.Open();
+                    pool = p;
+                }
+                return pool;
+            }
+        }
+    }
+
     static Collection<PSObject> Run(string command, params object[] args)
     {
         using (PowerShell ps = PowerShell.Create())
         {
+            ps.RunspacePool = Pool;
             object session = null;
             try
             {
@@ -66,8 +92,6 @@ public static class DhcpService
                     ps.Commands.Clear();
                 }
 
-                ps.AddCommand("Import-Module").AddParameter("Name", "DhcpServer").AddParameter("ErrorAction", "Stop");
-                ps.AddStatement();
                 ps.AddCommand(command);
                 if (session != null) ps.AddParameter("CimSession", session);
                 else if (!IsLocalServer) ps.AddParameter("ComputerName", AppConfig.DhcpServer);
@@ -304,7 +328,7 @@ public static class DhcpService
             Run("Add-DhcpServerv4Reservation", "ScopeId", scope, "IPAddress", ip, "ClientId", dmac,
                 "Name", string.IsNullOrEmpty(name) ? dmac : name, "Description", description ?? "", "Type", "Dhcp");
         }
-        AppCache.Clear();
+        AppCache.Invalidate("hn:dhcp:", "hn:snapshot");
     }
 
     public static void RemoveReservation(string mac)
@@ -312,13 +336,13 @@ public static class DhcpService
         DhcpReservation existing = GetReservations().FirstOrDefault(r => r.Mac == NetTools.NormalizeMac(mac));
         if (existing == null) return;
         Run("Remove-DhcpServerv4Reservation", "ScopeId", existing.ScopeId, "ClientId", NetTools.DhcpMac(mac));
-        AppCache.Clear();
+        AppCache.Invalidate("hn:dhcp:", "hn:snapshot");
     }
 
     public static void RemoveLease(string ip)
     {
         Run("Remove-DhcpServerv4Lease", "IPAddress", ip);
-        AppCache.Clear();
+        AppCache.Invalidate("hn:dhcp:", "hn:snapshot");
     }
 
     public static string Test()

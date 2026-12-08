@@ -124,25 +124,119 @@ public static class AppCache
     class Entry
     {
         public object Value;
-        public DateTime Expires;
+        public Exception Error;
+        public DateTime FreshUntil;
+        public DateTime StaleUntil;
+        public int Refreshing;
     }
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Entry> Items =
         new System.Collections.Concurrent.ConcurrentDictionary<string, Entry>();
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, object> Locks =
+        new System.Collections.Concurrent.ConcurrentDictionary<string, object>();
+
+    const int ErrorSeconds = 20;
+    const int StaleMinutes = 15;
 
     public static T Peek<T>(string key) where T : class
     {
         Entry e;
-        return Items.TryGetValue(key, out e) && e.Expires > DateTime.UtcNow ? e.Value as T : null;
+        return Items.TryGetValue(key, out e) && e.Error == null && e.StaleUntil > DateTime.UtcNow ? e.Value as T : null;
+    }
+
+    static Entry Store(string key, object value)
+    {
+        DateTime now = DateTime.UtcNow;
+        Entry e = new Entry
+        {
+            Value = value,
+            FreshUntil = now.AddSeconds(AppConfig.CacheSeconds),
+            StaleUntil = now.AddSeconds(AppConfig.CacheSeconds).AddMinutes(StaleMinutes)
+        };
+        Items[key] = e;
+        return e;
+    }
+
+    static void StoreError(string key, Exception ex)
+    {
+        DateTime now = DateTime.UtcNow;
+        Items[key] = new Entry { Error = ex, FreshUntil = now.AddSeconds(ErrorSeconds), StaleUntil = now.AddSeconds(ErrorSeconds) };
+    }
+
+    static void Refresh<T>(string key, Entry stale, Func<T> factory) where T : class
+    {
+        if (System.Threading.Interlocked.Exchange(ref stale.Refreshing, 1) == 1) return;
+        System.Action<System.Threading.CancellationToken> work = delegate
+        {
+            try
+            {
+                T v = factory();
+                if (v != null) Store(key, v);
+            }
+            catch
+            {
+                stale.FreshUntil = DateTime.UtcNow.AddSeconds(ErrorSeconds);
+            }
+            finally
+            {
+                stale.Refreshing = 0;
+            }
+        };
+        try { System.Web.Hosting.HostingEnvironment.QueueBackgroundWorkItem(work); }
+        catch (InvalidOperationException) { System.Threading.ThreadPool.QueueUserWorkItem(delegate { work(System.Threading.CancellationToken.None); }); }
     }
 
     public static T Get<T>(string key, Func<T> factory) where T : class
     {
-        T v = Peek<T>(key);
-        if (v != null) return v;
-        v = factory();
-        if (v != null) Items[key] = new Entry { Value = v, Expires = DateTime.UtcNow.AddSeconds(AppConfig.CacheSeconds) };
-        return v;
+        DateTime now = DateTime.UtcNow;
+        Entry e;
+        if (Items.TryGetValue(key, out e))
+        {
+            if (e.Error != null && e.FreshUntil > now) throw new InvalidOperationException(e.Error.Message, e.Error);
+            if (e.Error == null && e.FreshUntil > now) return e.Value as T;
+            if (e.Error == null && e.StaleUntil > now)
+            {
+                Refresh(key, e, factory);
+                return e.Value as T;
+            }
+        }
+
+        object gate = Locks.GetOrAdd(key, delegate { return new object(); });
+        lock (gate)
+        {
+            if (Items.TryGetValue(key, out e) && e.FreshUntil > DateTime.UtcNow)
+            {
+                if (e.Error != null) throw new InvalidOperationException(e.Error.Message, e.Error);
+                return e.Value as T;
+            }
+            try
+            {
+                T v = factory();
+                if (v != null) Store(key, v);
+                return v;
+            }
+            catch (Exception ex)
+            {
+                StoreError(key, ex);
+                throw;
+            }
+        }
+    }
+
+    public static void Invalidate(params string[] prefixes)
+    {
+        foreach (string k in Items.Keys)
+        {
+            foreach (string p in prefixes)
+            {
+                if (k.StartsWith(p, StringComparison.Ordinal))
+                {
+                    Entry removed;
+                    Items.TryRemove(k, out removed);
+                    break;
+                }
+            }
+        }
     }
 
     public static void Clear()

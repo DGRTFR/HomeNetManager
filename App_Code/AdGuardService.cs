@@ -114,7 +114,7 @@ public static class AdGuardService
     static void Post(string path, object body)
     {
         Call("POST", path, body ?? new Dictionary<string, object>());
-        AppCache.Clear();
+        AppCache.Invalidate("hn:ag:", "hn:snapshot");
     }
 
     public static AgStatus GetStatus()
@@ -298,8 +298,11 @@ public static class AdGuardService
 
     public static List<string> GetDisallowedClients()
     {
-        object j = GetJson("/control/access/list");
-        return Json.StrList(j, "disallowed_clients");
+        return AppCache.Get("hn:ag:access", delegate
+        {
+            object j = GetJson("/control/access/list");
+            return Json.StrList(j, "disallowed_clients");
+        });
     }
 
     public static void SetDnsBlocked(IEnumerable<string> ids, bool blocked)
@@ -318,6 +321,14 @@ public static class AdGuardService
         b["disallowed_clients"] = disallowed.ToArray();
         b["blocked_hosts"] = hosts.ToArray();
         Post("/control/access/set", b);
+    }
+
+    public static List<AgQuery> GetClientLog(string ip)
+    {
+        return AppCache.Get("hn:ag:log:" + ip, delegate
+        {
+            return GetQueryLog(ip, false, 150).Where(q => q.Client == ip).ToList();
+        });
     }
 
     public static List<AgQuery> GetQueryLog(string search, bool blockedOnly, int limit)

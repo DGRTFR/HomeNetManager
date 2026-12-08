@@ -123,7 +123,7 @@ public static class ClientAggregator
         try { return f(); }
         catch (Exception ex)
         {
-            snap.Errors[source] = ex.Message;
+            lock (snap.Errors) snap.Errors[source] = ex.Message;
             return null;
         }
     }
@@ -139,12 +139,28 @@ public static class ClientAggregator
             return c;
         };
 
-        List<DhcpLease> leases = Try(snap, "DHCP", AppConfig.DhcpEnabled, DhcpService.GetLeases);
-        List<DhcpReservation> reservations = Try(snap, "DHCP", AppConfig.DhcpEnabled, DhcpService.GetReservations);
-        List<LbDevice> devices = Try(snap, "Livebox", AppConfig.LiveboxEnabled, LiveboxService.GetDevices);
-        AgClients ag = Try(snap, "AdGuard", AppConfig.AdGuardEnabled, AdGuardService.GetClients);
-        AgStats stats = Try(snap, "AdGuard", AppConfig.AdGuardEnabled, AdGuardService.GetStats);
-        List<string> disallowed = Try(snap, "AdGuard", AppConfig.AdGuardEnabled, AdGuardService.GetDisallowedClients);
+        List<DhcpLease> leases = null;
+        List<DhcpReservation> reservations = null;
+        List<LbDevice> devices = null;
+        AgClients ag = null;
+        AgStats stats = null;
+        List<string> disallowed = null;
+        System.Threading.Tasks.Task.WaitAll(
+            System.Threading.Tasks.Task.Run(delegate
+            {
+                leases = Try(snap, "DHCP", AppConfig.DhcpEnabled, DhcpService.GetLeases);
+                reservations = Try(snap, "DHCP", AppConfig.DhcpEnabled, DhcpService.GetReservations);
+            }),
+            System.Threading.Tasks.Task.Run(delegate
+            {
+                devices = Try(snap, "Livebox", AppConfig.LiveboxEnabled, LiveboxService.GetDevices);
+            }),
+            System.Threading.Tasks.Task.Run(delegate
+            {
+                ag = Try(snap, "AdGuard", AppConfig.AdGuardEnabled, AdGuardService.GetClients);
+                stats = Try(snap, "AdGuard", AppConfig.AdGuardEnabled, AdGuardService.GetStats);
+                disallowed = Try(snap, "AdGuard", AppConfig.AdGuardEnabled, AdGuardService.GetDisallowedClients);
+            }));
 
         if (leases != null)
         {

@@ -84,7 +84,7 @@ public partial class ClientPage : BasePage
         Log = new List<AgQuery>();
         if (agOk && C.Ip.Length > 0)
         {
-            try { Log = AdGuardService.GetQueryLog(C.Ip, false, 150).Where(q => q.Client == C.Ip).ToList(); }
+            try { Log = AdGuardService.GetClientLog(C.Ip); }
             catch (Exception ex) { LogError = ex.Message; }
         }
         else if (C.Ip.Length == 0) LogError = "Aucune adresse IP connue pour cet appareil";
@@ -184,7 +184,7 @@ public partial class ClientPage : BasePage
 
     void Done(string message, string tab)
     {
-        AppCache.Clear();
+        AppCache.Invalidate("hn:snapshot");
         Flash(message);
         Response.Redirect("Client.aspx?mac=" + U(CurrentMac) + "&tab=" + tab, false);
         Context.ApplicationInstance.CompleteRequest();
@@ -242,7 +242,7 @@ public partial class ClientPage : BasePage
     {
         if (Act(delegate { ClientStore.Delete(CurrentMac); }, null))
         {
-            AppCache.Clear();
+            AppCache.Invalidate("hn:snapshot");
             Flash("Fiche supprimée de l'inventaire");
             Response.Redirect("Clients.aspx", false);
             Context.ApplicationInstance.CompleteRequest();

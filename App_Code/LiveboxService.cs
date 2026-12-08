@@ -206,7 +206,7 @@ public static class LiveboxService
     public static void Rename(string key, string name)
     {
         Call("Devices.Device." + key, "setName", new Dictionary<string, object> { { "name", name }, { "source", "webui" } });
-        AppCache.Clear();
+        AppCache.Invalidate("hn:lb:", "hn:snapshot");
     }
 
     public static void SetInternetAccess(string mac, bool allowed)
@@ -230,10 +230,21 @@ public static class LiveboxService
         {
             { "type", "ToD" }, { "ID", m }, { "override", allowed ? "Enable" : "Disable" }
         });
-        AppCache.Clear();
+        AppCache.Invalidate("hn:lb:", "hn:snapshot");
+    }
+
+    class BlockState
+    {
+        public bool? Value;
     }
 
     public static bool? GetInternetBlocked(string mac)
+    {
+        string m = NetTools.NormalizeMac(mac);
+        return AppCache.Get("hn:lb:block:" + m, delegate { return new BlockState { Value = ReadInternetBlocked(m) }; }).Value;
+    }
+
+    static bool? ReadInternetBlocked(string mac)
     {
         try
         {
@@ -251,20 +262,20 @@ public static class LiveboxService
     public static void SetWifi(bool enabled)
     {
         Call("NMC.Wifi", "set", new Dictionary<string, object> { { "Enable", enabled }, { "Status", enabled } });
-        AppCache.Clear();
+        AppCache.Invalidate("hn:lb:", "hn:snapshot");
     }
 
     public static void SetGuestWifi(bool enabled)
     {
         Call("NMC.Guest", "set", new Dictionary<string, object> { { "Enable", enabled } });
-        AppCache.Clear();
+        AppCache.Invalidate("hn:lb:", "hn:snapshot");
     }
 
     public static void Reboot()
     {
         Call("NMC", "reboot", new Dictionary<string, object> { { "reason", "WebUI reboot" } });
         lock (Sync) context = null;
-        AppCache.Clear();
+        AppCache.Invalidate("hn:lb:", "hn:snapshot");
     }
 
     public static string Test()

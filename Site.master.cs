@@ -36,6 +36,7 @@ public partial class SiteMaster : MasterPage, IAppMaster
 
     protected void Page_Load(object sender, EventArgs e)
     {
+        UsageService.EnsureStarted();
         HttpCookie c = Request.Cookies["hn_flash"];
         if (c != null && !string.IsNullOrEmpty(c.Value) && Response.Cookies.AllKeys.All(k => k != "hn_flash"))
         {

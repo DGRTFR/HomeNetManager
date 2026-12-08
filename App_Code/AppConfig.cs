@@ -41,6 +41,8 @@ public static class AppConfig
     public static string LiveboxUrl { get { return S("Livebox.Url", "http://192.168.1.1").TrimEnd('/'); } }
     public static string LiveboxUser { get { return S("Livebox.User", "admin"); } }
     public static string LiveboxPassword { get { return S("Livebox.Password", ""); } }
+    public static string LiveboxWanInterface { get { return S("Livebox.WanInterface", "data"); } }
+    public static int UsageSampleSeconds { get { return Math.Max(30, I("Usage.SampleSeconds", 120)); } }
     public static string LiveboxDevicesExpression { get { return S("Livebox.DevicesExpression", "lan and not self"); } }
 
     public static int HttpTimeoutMs { get { return I("Http.TimeoutMs", 8000); } }

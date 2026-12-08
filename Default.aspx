@@ -2,7 +2,7 @@
 <asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">Tableau de bord</asp:Content>
 <asp:Content ContentPlaceHolderID="Main" runat="server">
 
-<div class="wd-grid wd-cols-4" style="margin-bottom:10px">
+<div class="wd-grid wd-cols-4" style="margin-bottom:12px">
     <a class="wd-tile" href="Clients.aspx">
         <svg aria-hidden="true"><use href="#i-users"/></svg>
         <div><div class="val"><%= Snap.Clients.Count %></div><div class="lbl">appareils connus</div></div>
@@ -14,6 +14,10 @@
     <a class="wd-tile" href="Clients.aspx">
         <svg aria-hidden="true"><use href="#i-warn"/></svg>
         <div><div class="val"><%= NewDevices.Count %></div><div class="lbl">appareils non validés en ligne</div></div>
+    </a>
+    <a class="wd-tile" href="Conso.aspx">
+        <svg aria-hidden="true"><use href="#i-chart"/></svg>
+        <div><div class="val"><%= Usage != null ? UsageService.Bytes(Usage.Total) : "–" %></div><div class="lbl">consommés ce mois-ci<%= Usage != null ? " (↓ " + UsageService.Bytes(Usage.Rx) + " ↑ " + UsageService.Bytes(Usage.Tx) + ")" : "" %></div></div>
     </a>
     <a class="wd-tile" href="AdGuard.aspx">
         <svg aria-hidden="true"><use href="#i-shield"/></svg>

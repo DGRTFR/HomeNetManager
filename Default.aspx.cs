@@ -13,6 +13,7 @@ public partial class DefaultPage : BasePage
     protected LbInfo Lb;
     protected List<DhcpScope> Scopes;
     protected string AgError, LbError, DhcpError;
+    protected UsageBucket Usage;
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -34,6 +35,11 @@ public partial class DefaultPage : BasePage
         {
             try { Lb = LiveboxService.GetInfo(); }
             catch (Exception ex) { LbError = ex.Message; }
+        }
+        if (AppConfig.LiveboxEnabled)
+        {
+            UsageData u = UsageService.Snapshot();
+            if (u.LastTime != DateTime.MinValue) Usage = UsageService.Month(u, new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1));
         }
         if (AppConfig.DhcpEnabled)
         {

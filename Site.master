@@ -33,6 +33,7 @@
     <symbol id="i-ping" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" fill="#2a7ab8"/><circle cx="12" cy="12" r="6.5" stroke="#2a7ab8" stroke-width="1.8" fill="none" opacity=".7"/><circle cx="12" cy="12" r="10.5" stroke="#2a7ab8" stroke-width="1.6" fill="none" opacity=".4"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7" stroke="#2a7ab8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12h18" stroke="#2a7ab8" stroke-width="2.6" stroke-linecap="round"/></symbol>
     <symbol id="i-log" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="1.5" fill="#f5f5dc" stroke="#8d6e63" stroke-width="1.2"/><path d="M7 7h10M7 11h10M7 15h7" stroke="#8d6e63" stroke-width="1.6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8" rx="1" fill="#2a7ab8"/><rect x="10" y="8" width="4" height="13" rx="1" fill="#e07b00"/><rect x="17" y="4" width="4" height="17" rx="1" fill="#3ba55d"/><path d="M2 21.5h20" stroke="#5f6f82" stroke-width="1.5"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2a7ab8"/><path d="M12 10.5v6.5" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="7.2" r="1.5" fill="#fff"/></symbol>
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2l10.5 19h-21z" fill="#f0ad4e"/><path d="M12 9v6" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="18" r="1.4" fill="#fff"/></symbol>
 </svg>
@@ -63,6 +64,7 @@
                     <a class="wd-rb<%= Active("Dhcp") %>" href="<%= ResolveUrl("~/Dhcp.aspx") %>"><svg aria-hidden="true"><use href="#i-dhcp"/></svg><span>Serveur<br />DHCP</span></a>
                     <a class="wd-rb<%= Active("AdGuard") %>" href="<%= ResolveUrl("~/AdGuard.aspx") %>"><svg aria-hidden="true"><use href="#i-shield"/></svg><span>AdGuard<br />Home</span></a>
                     <a class="wd-rb<%= Active("Livebox") %>" href="<%= ResolveUrl("~/Livebox.aspx") %>"><svg aria-hidden="true"><use href="#i-router"/></svg><span>Livebox<br />&nbsp;</span></a>
+                    <a class="wd-rb<%= Active("Conso") %>" href="<%= ResolveUrl("~/Conso.aspx") %>"><svg aria-hidden="true"><use href="#i-chart"/></svg><span>Conso<br />Internet</span></a>
                 </div>
                 <div class="wd-rgroup-label">Services</div>
             </div>

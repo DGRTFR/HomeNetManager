@@ -634,3 +634,29 @@ dialog.wd-msgbox .wd-titlebar { padding-inline-end: 0; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0s !important; }
 }
+
+:root {
+    --wd-rx: light-dark(#2a7ab8, #5aa8ec);
+    --wd-tx: light-dark(#e07b00, #f2a54a);
+}
+
+.wd-legend { display: inline-flex; align-items: center; gap: 5px; }
+.wd-legend::before { content: ""; width: 12px; height: 4px; border-radius: 2px; background: var(--wd-rx); }
+.wd-legend.tx::before { background: var(--wd-tx); }
+
+.wd-live { display: block; width: 100%; height: 160px; background: linear-gradient(var(--wd-surface), var(--wd-surface-2)); border: 1px solid var(--wd-border-light); border-radius: 3px; }
+.wd-live .grid { stroke: var(--wd-grid-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.wd-live polyline { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wd-live polyline.rx { stroke: var(--wd-rx); }
+.wd-live polyline.tx { stroke: var(--wd-tx); }
+.wd-live-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--wd-muted); margin-top: 4px; }
+
+.wd-bars { display: flex; align-items: stretch; gap: 3px; height: 190px; padding-bottom: 18px; border-bottom: 1px solid var(--wd-border-light); }
+.wd-bar { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-width: 6px; }
+.wd-bar .stack { display: flex; flex-direction: column; min-height: 1px; border-radius: 2px 2px 0 0; overflow: hidden; }
+.wd-bar .stack span { display: block; }
+.wd-bar .rx { background: linear-gradient(90deg, var(--wd-rx), color-mix(in srgb, var(--wd-rx) 75%, white)); }
+.wd-bar .tx { background: linear-gradient(90deg, var(--wd-tx), color-mix(in srgb, var(--wd-tx) 75%, white)); }
+.wd-bar:hover .stack { outline: 2px solid var(--wd-hover-border); outline-offset: 1px; }
+.wd-bar .lbl { position: absolute; bottom: -17px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--wd-muted); }
+.wd-bar.current .lbl { color: var(--wd-accent); font-weight: 700; }

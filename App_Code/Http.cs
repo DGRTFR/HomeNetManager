@@ -21,7 +21,7 @@ public static class Http
         req.ReadWriteTimeout = AppConfig.HttpTimeoutMs;
         req.Accept = "application/json, text/plain, */*";
         req.UserAgent = "HomeNetManager/1.0";
-        req.KeepAlive = false;
+        req.KeepAlive = true;
         if (cookies != null) req.CookieContainer = cookies;
         if (headers != null)
         {
