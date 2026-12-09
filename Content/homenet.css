@@ -53,6 +53,9 @@
     --metal: light-dark(#2a3134, #283035);
     --metal-edge: light-dark(#3a4246, #39434a);
     --port: light-dark(#161b1d, #0b0e10);
+    --socket: light-dark(#fbfcfb, #343e44);
+    --socket-edge: light-dark(#aab3af, #4a565d);
+    --socket-hole: light-dark(#c7cecb, #1f262a);
     --plug-body: light-dark(#f1f4f3, #3b454a);
     --plug-edge: light-dark(#8e9894, #66727a);
     --bay: light-dark(#d4d9d7, #252c31);
@@ -144,11 +147,12 @@ a:hover { text-decoration-thickness: 2px; }
     grid-template-columns: repeat(2, 9px);
     gap: 3px;
     padding: 5px;
-    background: var(--metal);
-    border-radius: 4px;
+    background: var(--socket);
+    border: 1px solid var(--socket-edge);
+    border-radius: 5px;
 }
-.hn-brand-mark i { display: block; width: 9px; height: 7px; background: var(--port); border-radius: 1px; box-shadow: inset 0 -2px 0 var(--metal-edge); position: relative; }
-.hn-brand-mark i:nth-child(1)::after, .hn-brand-mark i:nth-child(4)::after { content: ""; position: absolute; top: -2px; right: 0; width: 2px; height: 2px; border-radius: 50%; background: var(--led-on); }
+.hn-brand-mark i { position: relative; display: block; width: 9px; height: 7px; background: var(--socket-hole); border-radius: 1.5px; }
+.hn-brand-mark i:nth-child(1)::after, .hn-brand-mark i:nth-child(4)::after { content: ""; position: absolute; top: 1px; right: 1px; width: 2.5px; height: 2.5px; border-radius: 50%; background: var(--led-on); }
 
 .hn-nav { display: flex; flex-direction: column; gap: 1px; }
 .hn-nav-title { margin: 14px 8px 6px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
@@ -631,7 +635,7 @@ dialog.wd-msgbox h1 { margin: 0; font: 600 20px/1.2 var(--cond); }
 .wd-bar.current .lbl { color: var(--ink); font-weight: 600; }
 
 .hn-bay {
-    margin-bottom: 18px;
+    margin: 0;
     padding: 18px 20px 20px;
     color: var(--bay-soft);
     background: linear-gradient(var(--bay-edge), var(--bay-edge)) top / 100% 1px no-repeat, var(--bay);
@@ -666,33 +670,34 @@ dialog.wd-msgbox h1 { margin: 0; font: 600 20px/1.2 var(--cond); }
     position: relative;
     width: 44px;
     height: 34px;
-    background: var(--port);
-    border-radius: 3px;
-    box-shadow: inset 0 0 0 1px #000, 0 1px 0 light-dark(rgb(255 255 255 / .7), rgb(255 255 255 / .07));
+    border-radius: 4px;
+    background: linear-gradient(var(--socket-hole), var(--socket-hole)) 6px 7px / 32px 21px no-repeat, var(--socket);
+    box-shadow: inset 0 0 0 1px var(--socket-edge);
 }
 .hn-port-socket::before {
     content: "";
     position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 0;
-    height: 7px;
-    background: var(--bay);
+    left: 16px;
+    right: 16px;
+    bottom: 6px;
+    height: 5px;
+    background: var(--socket);
     border-radius: 1px 1px 0 0;
 }
 .hn-port-socket::after {
     content: "";
     position: absolute;
-    top: 3px;
+    top: 2px;
     right: 3px;
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
-    background: #2c3438;
+    background: var(--led-off);
 }
-.hn-port.on .hn-port-socket::after { background: var(--led-on); box-shadow: 0 0 6px var(--led-on); }
-.hn-port.new .hn-port-socket::after { background: var(--led-idle); box-shadow: 0 0 6px var(--led-idle); }
-.hn-port.on .hn-port-socket { box-shadow: inset 0 0 0 1px #000, inset 0 -4px 0 var(--cable, transparent), 0 1px 0 rgb(255 255 255 / .07); }
+.hn-port.on .hn-port-socket::after { background: var(--led-on); box-shadow: 0 0 5px var(--led-on); }
+.hn-port.new .hn-port-socket::after { background: var(--led-idle); box-shadow: 0 0 5px var(--led-idle); }
+.hn-port[class*="cable-"] .hn-port-socket { box-shadow: inset 0 0 0 1px var(--socket-edge), inset 0 -3px 0 var(--cable); }
+.hn-port:not(.on) .hn-port-socket { opacity: .55; }
 .hn-port-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hn-port:not(.on) .hn-port-name { color: var(--bay-off); }
 .hn-bay-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--bay-rule); color: var(--bay-muted); font-size: 12.5px; }
@@ -713,3 +718,10 @@ dialog.wd-msgbox h1 { margin: 0; font: 600 20px/1.2 var(--cond); }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+.hn-lede { margin: -10px 0 22px; color: var(--muted); font-size: 15px; }
+.hn-lede a { color: var(--ink); font-weight: 600; }
+.hn-view { display: inline-flex; gap: 2px; margin: -6px 0 14px; padding: 3px; background: var(--sunken); border: 1px solid var(--line); border-radius: 7px; }
+.hn-view .wd-tab { margin: 0; padding: 5px 12px; border: none; border-radius: 5px; }
+.hn-view .wd-tab[aria-selected="true"] { background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+.wd-tabpage.hn-viewpage { padding: 0; }

@@ -218,6 +218,7 @@
                 if (panel) panel.classList.toggle("active", on);
             });
             if (hidden) hidden.value = name;
+            else store("tabs:" + location.pathname, name);
         }
 
         tabs.forEach(function (t, i) {
@@ -233,7 +234,7 @@
             });
         });
 
-        var initial = (hidden && hidden.value) || (tabs[0] && tabs[0].getAttribute("data-tab"));
+        var initial = (hidden && hidden.value) || (!hidden && read("tabs:" + location.pathname)) || (tabs[0] && tabs[0].getAttribute("data-tab"));
         if (initial) show(initial);
     }
 

@@ -10,6 +10,11 @@
     </div>
 </asp:Content>
 <asp:Content ContentPlaceHolderID="Main" runat="server">
+<div class="hn-view" data-tabs="">
+    <button type="button" class="wd-tab" data-tab="liste"><svg aria-hidden="true"><use href="#i-log"/></svg>Liste</button>
+    <button type="button" class="wd-tab" data-tab="baie"><svg aria-hidden="true"><use href="#i-dash"/></svg>Baie</button>
+</div>
+<div class="wd-tabpage hn-viewpage" id="tab-liste">
 <div class="wd-window">
     <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-users"/></svg>Liste des appareils<span class="right">Double-clic ou Entrée sur une ligne pour ouvrir la fiche</span></div>
     <div class="wd-toolbar">
@@ -95,6 +100,41 @@
         <% if (Snap.Clients.Count == 0) { %><div class="wd-empty">Aucun appareil trouvé. Vérifie les paramètres de connexion.</div><% } %>
     </div>
     <div class="wd-table-footer"><span data-count-for="tblClients"></span><span><%= Snap.Clients.Count(c => c.Online) %> en ligne</span><span><%= Snap.Clients.Count(c => !c.Approved) %> non validé(s)</span></div>
+</div>
+</div>
+<div class="wd-tabpage hn-viewpage" id="tab-baie">
+<section class="hn-bay" aria-labelledby="bayTitle">
+    <div class="hn-bay-head">
+        <h2 id="bayTitle"><%= Snap.Clients.Count(c => c.Online) %> appareils en ligne</h2>
+        <p><%= Snap.Clients.Count %> connus<%= Snap.Clients.Count(c => c.Online && !c.Approved) > 0 ? ", dont " + Snap.Clients.Count(c => c.Online && !c.Approved) + " à valider" : "" %></p>
+        <div class="hn-topology" aria-label="Chemin du réseau">
+            <span>Internet</span><span class="wire cable-wan" aria-hidden="true"></span>
+            <span>Livebox</span><span class="wire cable-dhcp" aria-hidden="true"></span>
+            <span><%= H(AppConfig.DhcpServer == "localhost" ? Environment.MachineName : AppConfig.DhcpServer) %></span><span class="wire cable-dns" aria-hidden="true"></span>
+            <span>appareils</span>
+        </div>
+    </div>
+    <div class="hn-bay-rows">
+        <% foreach (KeyValuePair<string, List<NetworkClient>> row in Rows) { if (row.Value.Count == 0) continue; %>
+        <div class="hn-bay-row">
+            <p><%= H(row.Key) %></p>
+            <div class="hn-ports">
+                <% foreach (NetworkClient c in row.Value) { %>
+                <a class="hn-port<%= c.Online ? " on" : "" %><%= c.Online && !c.Approved ? " new" : "" %><%= c.Reservation != null ? " cable-dhcp" : "" %>" href="Client.aspx?mac=<%= U(c.Mac) %>" title="<%= A(c.DisplayName + (c.Ip.Length > 0 ? ", " + c.Ip : "") + (c.Online ? ", en ligne" : ", hors ligne") + (c.Online && !c.Approved ? ", non validé" : "")) %>">
+                    <span class="hn-port-socket" aria-hidden="true"></span>
+                    <span class="hn-port-name"><%= H(c.DisplayName) %></span>
+                </a>
+                <% } %>
+            </div>
+        </div>
+        <% } %>
+    </div>
+    <div class="hn-bay-legend">
+        <span><i style="background:var(--led-on)"></i>En ligne</span>
+        <span><i style="background:var(--led-idle)"></i>En ligne, à valider</span>
+        <span><i style="background:var(--cable-dhcp)"></i>Liseré : IP fixe</span>
+    </div>
+</section>
 </div>
 <% foreach (KeyValuePair<string, string> err in Snap.Errors) { %>
 <div class="wd-msg err" style="margin:0 0 8px"><svg class="wd-ico16" aria-hidden="true"><use href="#i-warn"/></svg><span><b><%= H(err.Key) %></b> : <%= H(err.Value) %></span></div>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -6,10 +7,17 @@ using System.Text;
 public partial class ClientsPage : BasePage
 {
     protected NetworkSnapshot Snap;
+    protected List<KeyValuePair<string, List<NetworkClient>>> Rows = new List<KeyValuePair<string, List<NetworkClient>>>();
 
     protected void Page_Load(object sender, EventArgs e)
     {
         Snap = ClientAggregator.GetSnapshot();
+        Func<IEnumerable<NetworkClient>, List<NetworkClient>> order = list => list
+            .Where(c => c.Online || (c.LastSeen.HasValue && c.LastSeen.Value > DateTime.Now.AddDays(-14)) || c.Reservation != null)
+            .OrderByDescending(c => c.Online).ThenBy(c => NetTools.IpKey(c.Ip)).ToList();
+        Rows.Add(new KeyValuePair<string, List<NetworkClient>>("Filaire", order(Snap.Clients.Where(c => c.Livebox != null && !c.Livebox.Wifi))));
+        Rows.Add(new KeyValuePair<string, List<NetworkClient>>("Wi-Fi", order(Snap.Clients.Where(c => c.Livebox != null && c.Livebox.Wifi))));
+        Rows.Add(new KeyValuePair<string, List<NetworkClient>>("Autres", order(Snap.Clients.Where(c => c.Livebox == null))));
     }
 
     protected static string Slug(string s)

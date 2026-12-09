@@ -1,6 +1,6 @@
 # HomeNet Manager
 
-Application web ASP.NET WebForms (.aspx, C#, .NET Framework 4.7.2 ou plus). Elle centralise la gestion du réseau de la maison, avec une interface dans le style WinDev : ruban, fenêtres, tables triables, onglets et barre d'état.
+Application web ASP.NET WebForms (.aspx, C#, .NET Framework 4.7.2 ou plus). Elle centralise la gestion du réseau de la maison, avec une interface claire ou sombre organisée autour des appareils du réseau.
 
 | Source | Connexion | Ce qu'on peut faire |
 |---|---|---|
@@ -63,8 +63,8 @@ Pour éviter de laisser les mots de passe en clair, chiffrer la section après r
 
 ```
 App_Code/       services (DhcpService, AdGuardService, LiveboxService), fusion des clients, inventaire, utilitaires
-Content/        windev.css : thème de style WinDev
-Scripts/        windev.js : tri, filtres, sélection, onglets
+Content/        homenet.css : thème de l'interface, fonts/ : polices Barlow et JetBrains Mono
+Scripts/        homenet.js : tri, filtres, sélection, onglets, confirmations ; conso.js : débit en direct
 Site.master     fenêtre, ruban, barre d'état
 Default.aspx    tableau de bord
 Clients.aspx    liste fusionnée et export CSV

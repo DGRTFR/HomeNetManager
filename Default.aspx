@@ -2,38 +2,7 @@
 <asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">Tableau de bord</asp:Content>
 <asp:Content ContentPlaceHolderID="Main" runat="server">
 
-<section class="hn-bay" aria-labelledby="bayTitle">
-    <div class="hn-bay-head">
-        <h2 id="bayTitle"><%= OnlineCount %> appareils en ligne</h2>
-        <p><%= Snap.Clients.Count %> connus<%= NewDevices.Count > 0 ? ", dont " + NewDevices.Count + " à valider" : "" %><%= Usage != null ? ", " + UsageService.Bytes(Usage.Total) + " échangés ce mois-ci" : "" %></p>
-        <div class="hn-topology" aria-label="Chemin du réseau">
-            <span><%= Led(Lb != null && Lb.LinkState == "up", "") %>Internet</span><span class="wire cable-wan" aria-hidden="true"></span>
-            <span>Livebox</span><span class="wire cable-dhcp" aria-hidden="true"></span>
-            <span><%= H(AppConfig.DhcpServer == "localhost" ? Environment.MachineName : AppConfig.DhcpServer) %></span><span class="wire cable-dns" aria-hidden="true"></span>
-            <span>appareils</span>
-        </div>
-    </div>
-    <div class="hn-bay-rows">
-        <% foreach (KeyValuePair<string, List<NetworkClient>> row in Rows) { if (row.Value.Count == 0) continue; %>
-        <div class="hn-bay-row">
-            <p><%= H(row.Key) %></p>
-            <div class="hn-ports">
-                <% foreach (NetworkClient c in row.Value) { %>
-                <a class="hn-port<%= c.Online ? " on" : "" %><%= c.Online && !c.Approved ? " new" : "" %><%= c.Reservation != null ? " cable-dhcp" : "" %>" href="Client.aspx?mac=<%= U(c.Mac) %>" title="<%= A(c.DisplayName + (c.Ip.Length > 0 ? ", " + c.Ip : "") + (c.Online ? ", en ligne" : ", hors ligne") + (c.Online && !c.Approved ? ", non validé" : "")) %>">
-                    <span class="hn-port-socket" aria-hidden="true"></span>
-                    <span class="hn-port-name"><%= H(c.DisplayName) %></span>
-                </a>
-                <% } %>
-            </div>
-        </div>
-        <% } %>
-    </div>
-    <div class="hn-bay-legend">
-        <span><i style="background:var(--led-on)"></i>En ligne</span>
-        <span><i style="background:var(--led-idle)"></i>En ligne, à valider</span>
-        <span><i style="background:var(--cable-dhcp)"></i>Liseré : IP fixe</span>
-    </div>
-</section>
+<p class="hn-lede"><a href="Clients.aspx"><%= OnlineCount %> appareils en ligne</a> sur <%= Snap.Clients.Count %> connus<%= NewDevices.Count > 0 ? ", dont " + NewDevices.Count + " à valider" : "" %><%= Usage != null ? ". " + UsageService.Bytes(Usage.Total) + " échangés ce mois-ci." : "." %></p>
 
 <div class="wd-grid wd-cols-3">
     <div class="wd-window">

@@ -8,7 +8,7 @@
     <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") || "light dark"; } catch (e) { }</script>
     <title></title>
     <link rel="preload" href="<%= ResolveUrl("~/Content/fonts/barlow-latin-400-normal.woff2") %>" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="<%= BasePage.Asset("~/Content/windev.css") %>" />
+    <link rel="stylesheet" href="<%= BasePage.Asset("~/Content/homenet.css") %>" />
 </head>
 <body>
 <form id="form1" runat="server">
@@ -79,7 +79,7 @@
 </div>
 <div id="wdToasts" class="wd-toasts" role="region" aria-label="Notifications"></div>
 <div id="wdLive" class="wd-visually-hidden" role="status"></div>
-<script src="<%= BasePage.Asset("~/Scripts/windev.js") %>"></script>
+<script src="<%= BasePage.Asset("~/Scripts/homenet.js") %>"></script>
 </form>
 </body>
 </html>
