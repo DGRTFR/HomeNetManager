@@ -80,7 +80,7 @@
                     <td><%= H(c.Category) %></td>
                     <td><%= H(c.Owner) %></td>
                     <td class="mono"><%= H(c.Ip) %></td>
-                    <td class="mono"><%= H(c.Mac) %></td>
+                    <td class="mono"><%= H(c.Mac) %><% if (c.Members.Count > 1) { %><span hidden><%= H(string.Join(" ", c.AllMacs.ToArray())) %></span><% } %><%= c.Members.Count > 1 ? " <span class=\"wd-badge grey\" title=\"" + A(string.Join(", ", c.AllMacs.ToArray())) + "\">+" + (c.Members.Count - 1) + "</span>" : "" %></td>
                     <td><%= H(c.HostName) %></td>
                     <td><%= H(c.Connection) %><%= c.Livebox != null && c.Livebox.SignalStrength.Length > 0 ? " <span class=\"muted\">" + H(c.Livebox.SignalStrength) + " dBm</span>" : "" %></td>
                     <td><%= H(c.Sources) %></td>

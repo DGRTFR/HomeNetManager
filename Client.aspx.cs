@@ -18,6 +18,15 @@ public partial class ClientPage : BasePage
 
     protected void Page_Load(object sender, EventArgs e)
     {
+        if (IsPostBack && !string.IsNullOrEmpty(Request.Form["unmerge"]))
+        {
+            string alias = Request.Form["unmerge"];
+            if (Act(delegate { ClientStore.Unmerge(CurrentMac, alias); }, null))
+            {
+                Done("Interface " + NetTools.NormalizeMac(alias) + " détachée", "general");
+                return;
+            }
+        }
         isNew = Q("new") == "1" && CurrentMac.Length == 0;
         if (!IsPostBack)
         {
@@ -109,6 +118,15 @@ public partial class ClientPage : BasePage
         string cat0 = i != null ? i.Category ?? "" : "";
         if (ddlCategory.Items.FindByValue(cat0) == null) ddlCategory.Items.Add(new ListItem(cat0, cat0));
         ddlCategory.SelectedValue = cat0;
+
+        ddlMerge.Items.Clear();
+        ddlMerge.Items.Add(new ListItem("Choisir un appareil…", ""));
+        foreach (NetworkClient o in ClientAggregator.GetSnapshot().Clients
+            .Where(x => x.Mac.Length > 0 && x.Mac != C.Mac && !C.Members.Any(m => m.Mac == x.Mac))
+            .OrderByDescending(x => x.Online).ThenBy(x => x.DisplayName, StringComparer.CurrentCultureIgnoreCase))
+        {
+            ddlMerge.Items.Add(new ListItem(o.DisplayName + " (" + (o.Ip.Length > 0 ? o.Ip + ", " : "") + o.Mac + (o.Online ? "" : ", hors ligne") + ")", o.Mac));
+        }
 
         string niceName = Friendly();
         if (C.Reservation != null)
@@ -229,6 +247,14 @@ public partial class ClientPage : BasePage
             }
         }
         Done(message, "general");
+    }
+
+    protected void Merge_Click(object sender, EventArgs e)
+    {
+        string other = ddlMerge.SelectedValue;
+        if (string.IsNullOrEmpty(other)) { Notify("Choisis l'appareil à rattacher", true); return; }
+        if (Act(delegate { ClientStore.Merge(CurrentMac, other); }, null))
+            Done("Appareil " + other + " rattaché à cette fiche", "general");
     }
 
     protected void Approve_Click(object sender, EventArgs e)

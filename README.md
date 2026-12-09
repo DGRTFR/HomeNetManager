@@ -40,7 +40,7 @@ Le projet n'a aucune dépendance NuGet : il est de type « Site Web », compilé
 | `Livebox.Url` / `Password` | `http://192.168.1.1` | Mot de passe admin de la Livebox |
 | `Livebox.DevicesExpression` | `lan and not self` | Filtre sysbus des appareils, à ajuster selon le modèle |
 | `Livebox.WanInterface` | `data` | Interface WAN de la Livebox dont on lit les compteurs pour la consommation (`veip0` sur certains modèles fibre) |
-| `Usage.SampleSeconds` | `120` | Fréquence de relevé des compteurs de consommation |
+| `Usage.SampleSeconds` | `10` | Fréquence de relevé des compteurs de consommation (5 à 30 s) |
 | `Wol.Broadcast` | `192.168.1.255` | Adresse de diffusion pour le Wake-on-LAN |
 | `App.CacheSeconds` | `20` | Durée du cache des lectures (le bouton Actualiser le vide) |
 | `*.Enabled` | `true` | Désactiver une source sans toucher au reste |
@@ -55,7 +55,8 @@ Pour éviter de laisser les mots de passe en clair, chiffrer la section après r
 - **Fiche → AdGuard** : enregistrer le nom et la catégorie d'une fiche crée ou renomme le client persistant AdGuard de l'appareil (identifié par sa MAC, et par son IP fixe s'il en a une) et pose l'étiquette `device_*` correspondant à la catégorie. AdGuard Home doit tourner sur une machine du même réseau pour reconnaître les MAC via la table ARP.
 - **MAC aléatoires** : iOS, Android et Windows utilisent par défaut une adresse « privée » par réseau Wi-Fi. Ces appareils sont signalés dans l'application. Désactive l'adresse privée sur ton réseau pour pouvoir les suivre.
 - **Livebox** : l'API sysbus n'est pas documentée par Orange. Les appels utilisés sont ceux de l'interface web des Livebox 4, 5, 6 et 7. Le contrôle d'accès Internet (planificateur `ToD`) peut se comporter différemment selon le firmware.
-- **Consommation Internet** : relevés des compteurs WAN de la Livebox toutes les 2 minutes, historisés par heure, jour et mois dans `App_Data\conso.xml`, avec un débit en direct. Pour ne rater aucune mesure, régler le pool IIS en *Mode de démarrage : AlwaysRunning* et *Délai d'inactivité : 0*. Si l'application est arrêtée, la consommation de la période est rattrapée au relevé suivant (sauf redémarrage de la Livebox entre-temps).
+- **Consommation Internet** : relevés des compteurs WAN de la Livebox toutes les 10 secondes (ils sont sur 32 bits et repartent à zéro toutes les ~34 s à 1 Gbit/s), historisés par heure, jour et mois dans `App_Data\conso.xml`, avec un débit en direct. Pour ne rater aucune mesure, régler le pool IIS en *Mode de démarrage : AlwaysRunning* et *Délai d'inactivité : 0*. Les périodes où l'application ne tournait pas ne peuvent pas être rattrapées : elles sont comptées comme « non mesurées ».
+- **Rapprocher des appareils** : dans la fiche, onglet Général, « Rattacher » regroupe plusieurs adresses MAC (Wi-Fi + Ethernet, ancienne adresse privée) sous un seul appareil ; « Détacher » les sépare à nouveau.
 - **Thème** : clair, sombre ou système, au choix dans Paramètres → Affichage (mémorisé par navigateur).
 - **Raccourcis** : clic sur un en-tête pour trier, ↑/↓ pour naviguer, Entrée ou double-clic pour ouvrir, Échap pour vider la recherche.
 

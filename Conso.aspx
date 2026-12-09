@@ -69,7 +69,7 @@
             </tbody>
         </table>
     </div>
-    <div class="wd-table-footer"><span>Mesures depuis le <%= Date(Data.Since) %></span><span>Dernière mesure : <%= Date(Data.LastTime) %></span><span>Interface Livebox : <span class="mono"><%= H(Data.Interface) %></span></span><% if (UsageService.LastError != null) { %><span style="color:var(--wd-err)"><%= H(UsageService.LastError) %></span><% } %></div>
+    <div class="wd-table-footer"><span>Mesures depuis le <%= Date(Data.Since) %></span><span>Dernière mesure : <%= Date(Data.LastTime) %></span><span>Interface Livebox : <span class="mono"><%= H(Data.Interface) %></span></span><% if (Data.LostSeconds > 60) { %><span title="Périodes où l'application ne tournait pas assez souvent pour suivre les compteurs 32 bits de la Livebox">Non mesuré : <%= NetTools.FormatDuration(TimeSpan.FromSeconds(Data.LostSeconds)) %></span><% } %><% if (UsageService.LastError != null) { %><span style="color:var(--wd-err)"><%= H(UsageService.LastError) %></span><% } %></div>
 </div>
 <script src="<%= BasePage.Asset("~/Scripts/conso.js") %>" defer></script>
 <% } %>

@@ -24,10 +24,21 @@ public static class AdGuardSync
     public static List<string> DefaultIds(NetworkClient c)
     {
         List<string> ids = new List<string>();
-        if (c.Mac.Length > 0) ids.Add(c.Mac);
-        if (NetTools.IsIPv4(c.Ip)) ids.Add(c.Ip);
-        if (c.Reservation != null && NetTools.IsIPv4(c.Reservation.IPAddress) && !ids.Contains(c.Reservation.IPAddress)) ids.Add(c.Reservation.IPAddress);
+        foreach (string m in c.AllMacs) if (m.Length > 0 && !ids.Contains(m)) ids.Add(m);
+        foreach (string ip in CurrentIps(c)) if (!ids.Contains(ip)) ids.Add(ip);
+        if (ids.Count == c.AllMacs.Count() && NetTools.IsIPv4(c.Ip)) ids.Add(c.Ip);
         return ids;
+    }
+
+    static List<string> CurrentIps(NetworkClient c)
+    {
+        List<string> ips = new List<string>();
+        foreach (NetworkClient i in c.Interfaces)
+        {
+            if (i.Online && NetTools.IsIPv4(i.Ip) && !ips.Contains(i.Ip)) ips.Add(i.Ip);
+            if (i.Reservation != null && NetTools.IsIPv4(i.Reservation.IPAddress) && !ips.Contains(i.Reservation.IPAddress)) ips.Add(i.Reservation.IPAddress);
+        }
+        return ips;
     }
 
     static int linking;
@@ -54,15 +65,18 @@ public static class AdGuardSync
         AgClients all = AdGuardService.GetClients();
         Dictionary<string, List<string>> desired = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         Dictionary<string, string> owner = new Dictionary<string, string>();
+        Dictionary<string, List<string>> macsFor = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
 
         foreach (NetworkClient c in snap.Clients)
         {
-            if (c.Mac.Length == 0 || !c.Online || !NetTools.IsIPv4(c.Ip)) continue;
-            AgClient a = all.Clients.FirstOrDefault(x => x.Ids.Any(id => !NetTools.IsIPv4(id) && NetTools.NormalizeMac(id) == c.Mac));
+            if (c.Mac.Length == 0 || !c.Online) continue;
+            List<string> macs = c.AllMacs.ToList();
+            AgClient a = all.Clients.FirstOrDefault(x => x.Ids.Any(id => !NetTools.IsIPv4(id) && macs.Contains(NetTools.NormalizeMac(id))));
             if (a == null || desired.ContainsKey(a.Name)) continue;
-            List<string> ips = new List<string> { c.Ip };
-            if (c.Reservation != null && NetTools.IsIPv4(c.Reservation.IPAddress) && c.Reservation.IPAddress != c.Ip) ips.Add(c.Reservation.IPAddress);
+            List<string> ips = CurrentIps(c);
+            if (ips.Count == 0) continue;
             desired[a.Name] = ips;
+            macsFor[a.Name] = macs;
             foreach (string ip in ips) owner[ip] = a.Name;
         }
 
@@ -74,6 +88,12 @@ public static class AdGuardSync
             if (desired.TryGetValue(a.Name, out target))
             {
                 ids = a.Ids.Where(id => !NetTools.IsIPv4(id)).ToList();
+                foreach (string m in macsFor[a.Name])
+                {
+                    if (ids.Any(id => !NetTools.IsIPv4(id) && NetTools.NormalizeMac(id) == m)) continue;
+                    if (all.Clients.Any(x => x != a && x.Ids.Any(id => !NetTools.IsIPv4(id) && NetTools.NormalizeMac(id) == m))) continue;
+                    ids.Add(m);
+                }
                 ids.AddRange(target);
             }
             else

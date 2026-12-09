@@ -48,7 +48,22 @@
         draw();
     }
 
+    var wrap = 4294967296;
+    var offsetRx = 0;
+    var offsetTx = 0;
+    var prevRaw = null;
+
+    function unwrap(d) {
+        if (prevRaw) {
+            if (d.rx < prevRaw.rx && prevRaw.rx < wrap) offsetRx += wrap;
+            if (d.tx < prevRaw.tx && prevRaw.tx < wrap) offsetTx += wrap;
+        }
+        prevRaw = { rx: d.rx, tx: d.tx };
+        return { t: d.t, rx: d.rx + offsetRx, tx: d.tx + offsetTx };
+    }
+
     function record(d) {
+        d = unwrap(d);
         var last = raw.length ? raw[raw.length - 1] : null;
         if (last && d.t <= last.t) return;
         if (last && (d.rx < last.rx || d.tx < last.tx)) raw = [];
@@ -89,6 +104,9 @@
         if (running) return;
         running = true;
         raw = [];
+        prevRaw = null;
+        offsetRx = 0;
+        offsetTx = 0;
         tick();
     }
 

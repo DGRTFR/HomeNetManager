@@ -16,8 +16,36 @@ public class NetworkClient
     public bool DnsBlocked { get; set; }
     public LbDevice Livebox { get; set; }
     public ClientInfo Info { get; set; }
+    public List<NetworkClient> Members { get; set; }
 
-    public NetworkClient() { Mac = ""; Ip = ""; HostName = ""; }
+    public NetworkClient() { Mac = ""; Ip = ""; HostName = ""; Members = new List<NetworkClient>(); }
+
+    public IEnumerable<string> AllMacs
+    {
+        get
+        {
+            yield return Mac;
+            foreach (NetworkClient m in Members) if (m.Mac != Mac) yield return m.Mac;
+        }
+    }
+
+    public IEnumerable<NetworkClient> Interfaces
+    {
+        get
+        {
+            if (Members.Count == 0) { yield return this; yield break; }
+            foreach (NetworkClient m in Members) yield return m;
+        }
+    }
+
+    public NetworkClient Shallow()
+    {
+        return new NetworkClient
+        {
+            Mac = Mac, Ip = Ip, HostName = HostName, Lease = Lease, Reservation = Reservation, AdGuard = AdGuard,
+            AdGuardAutoName = AdGuardAutoName, DnsQueries = DnsQueries, DnsBlocked = DnsBlocked, Livebox = Livebox, Info = Info
+        };
+    }
 
     public string DisplayName
     {
@@ -37,6 +65,7 @@ public class NetworkClient
     {
         get
         {
+            if (Members.Count > 0) return Members.Any(m => m.Online);
             if (Livebox != null) return Livebox.Active;
             return Lease != null && Lease.IsActive && (!Lease.Expiry.HasValue || Lease.Expiry.Value > DateTime.Now);
         }
@@ -106,7 +135,7 @@ public class NetworkSnapshot
     public NetworkClient Find(string mac)
     {
         string m = NetTools.NormalizeMac(mac);
-        return Clients.FirstOrDefault(c => c.Mac == m);
+        return Clients.FirstOrDefault(c => c.Mac == m) ?? Clients.FirstOrDefault(c => c.Members.Any(x => x.Mac == m));
     }
 }
 
@@ -201,9 +230,32 @@ public static class ClientAggregator
             byMac[info.Mac].Info = info;
         }
 
+        Dictionary<string, NetworkClient> alias = new Dictionary<string, NetworkClient>();
+        foreach (NetworkClient primary in byMac.Values.Where(c => c.Info != null && c.Info.Aliases != null && c.Info.Aliases.Count > 0).ToList())
+        {
+            List<NetworkClient> parts = new List<NetworkClient> { primary.Shallow() };
+            foreach (string a in primary.Info.Aliases)
+            {
+                NetworkClient other;
+                if (!byMac.TryGetValue(a, out other) || other == primary) continue;
+                parts.Add(other);
+                byMac.Remove(a);
+                alias[a] = primary;
+            }
+            if (parts.Count < 2) continue;
+            NetworkClient best = parts.Where(x => x.Online).OrderByDescending(x => x.Livebox != null && !x.Livebox.Wifi).FirstOrDefault() ?? parts[0];
+            primary.Members = parts;
+            primary.Ip = best.Ip.Length > 0 ? best.Ip : parts.Select(x => x.Ip).FirstOrDefault(x => x.Length > 0) ?? "";
+            primary.Livebox = best.Livebox ?? parts.Select(x => x.Livebox).FirstOrDefault(x => x != null);
+            primary.Lease = best.Lease ?? parts.Select(x => x.Lease).FirstOrDefault(x => x != null);
+            primary.Reservation = primary.Reservation ?? parts.Select(x => x.Reservation).FirstOrDefault(x => x != null);
+            if (primary.HostName.Length == 0) primary.HostName = parts.Select(x => x.HostName).FirstOrDefault(x => x.Length > 0) ?? "";
+        }
+
         Dictionary<string, NetworkClient> byIp = new Dictionary<string, NetworkClient>();
         foreach (NetworkClient c in byMac.Values)
-            if (c.Ip.Length > 0 && (!byIp.ContainsKey(c.Ip) || c.Online)) byIp[c.Ip] = c;
+            foreach (NetworkClient i in c.Interfaces)
+                if (i.Ip.Length > 0 && (!byIp.ContainsKey(i.Ip) || i.Online)) byIp[i.Ip] = c;
 
         if (ag != null)
         {
@@ -213,7 +265,7 @@ public static class ClientAggregator
                 {
                     NetworkClient c = null;
                     if (NetTools.IsIPv4(id)) byIp.TryGetValue(id, out c);
-                    else if (NetTools.IsMac(id)) byMac.TryGetValue(NetTools.NormalizeMac(id), out c);
+                    else if (NetTools.IsMac(id) && !byMac.TryGetValue(NetTools.NormalizeMac(id), out c)) alias.TryGetValue(NetTools.NormalizeMac(id), out c);
                     if (c != null && c.AdGuard == null) c.AdGuard = a;
                 }
             }
@@ -228,15 +280,16 @@ public static class ClientAggregator
             foreach (KeyValuePair<string, long> kv in stats.TopClients)
             {
                 NetworkClient c;
-                if (byIp.TryGetValue(kv.Key, out c)) c.DnsQueries = kv.Value;
+                if (byIp.TryGetValue(kv.Key, out c)) c.DnsQueries += kv.Value;
             }
         }
         if (disallowed != null)
         {
             foreach (NetworkClient c in byMac.Values)
             {
-                c.DnsBlocked = disallowed.Any(d => d == c.Ip || NetTools.NormalizeMac(d) == c.Mac && NetTools.IsMac(d)
-                    || (c.AdGuard != null && d == c.AdGuard.Name));
+                NetworkClient cc = c;
+                c.DnsBlocked = disallowed.Any(d => cc.Interfaces.Any(i => d == i.Ip) || (NetTools.IsMac(d) && cc.AllMacs.Contains(NetTools.NormalizeMac(d)))
+                    || (cc.AdGuard != null && d == cc.AdGuard.Name));
             }
         }
 

@@ -23,6 +23,7 @@ public class UsageData
     public long LastTx { get; set; }
     public DateTime Since { get; set; }
     public string Interface { get; set; }
+    public long LostSeconds { get; set; }
     public List<UsageBucket> Hours { get; set; }
     public List<UsageBucket> Days { get; set; }
 
@@ -47,6 +48,9 @@ public static class UsageService
     static UsageData data;
     static string lastError;
     const long Wrap32 = 4294967296L;
+    const double MaxGapSeconds = 30;
+    const double MaxBytesPerSecond = 2.6e9 / 8;
+    static DateTime lastSave = DateTime.MinValue;
 
     static string FilePath { get { return HostingEnvironment.MapPath("~/App_Data/conso.xml"); } }
 
@@ -99,11 +103,20 @@ public static class UsageService
         File.Move(tmp, path);
     }
 
-    static long Delta(long previous, long current)
+    static long Delta(long previous, long current, double seconds)
     {
-        if (current >= previous) return current - previous;
-        if (previous < Wrap32 && previous > Wrap32 * 3 / 4 && current < Wrap32 / 2) return Wrap32 - previous + current;
-        return current;
+        double maxBytes = Math.Max(1, seconds) * MaxBytesPerSecond;
+        if (current >= previous)
+        {
+            long d = current - previous;
+            return d <= maxBytes ? d : -1;
+        }
+        if (previous < Wrap32)
+        {
+            long wrapped = Wrap32 - previous + current;
+            if (wrapped <= maxBytes) return wrapped;
+        }
+        return current <= maxBytes ? current : -1;
     }
 
     static UsageBucket Bucket(List<UsageBucket> list, DateTime start)
@@ -161,9 +174,14 @@ public static class UsageService
             Load();
             if (data.LastTime != DateTime.MinValue && c.Time > data.LastTime)
             {
-                long rx = Delta(data.LastRx, c.Rx);
-                long tx = Delta(data.LastTx, c.Tx);
-                Distribute(data.LastTime, c.Time, rx, tx);
+                double seconds = (c.Time - data.LastTime).TotalSeconds;
+                bool small = data.LastRx < Wrap32 && c.Rx < Wrap32 && data.LastTx < Wrap32 && c.Tx < Wrap32;
+                long rx = Delta(data.LastRx, c.Rx, seconds);
+                long tx = Delta(data.LastTx, c.Tx, seconds);
+                if (rx < 0 || tx < 0 || (small && seconds > MaxGapSeconds))
+                    data.LostSeconds += (long)seconds;
+                else
+                    Distribute(data.LastTime, c.Time, rx, tx);
             }
             if (data.Since == DateTime.MinValue) data.Since = c.Time;
             data.LastTime = c.Time;
@@ -174,7 +192,11 @@ public static class UsageService
             data.Hours.RemoveAll(h => h.Start < hourLimit);
             DateTime dayLimit = DateTime.Today.AddDays(-800);
             data.Days.RemoveAll(d => d.Start < dayLimit);
-            Save();
+            if ((DateTime.UtcNow - lastSave).TotalSeconds >= 60)
+            {
+                Save();
+                lastSave = DateTime.UtcNow;
+            }
         }
     }
 
@@ -190,6 +212,7 @@ public static class UsageService
                 LastTx = d.LastTx,
                 Since = d.Since,
                 Interface = d.Interface,
+                LostSeconds = d.LostSeconds,
                 Hours = d.Hours.Select(h => new UsageBucket { Start = h.Start, Rx = h.Rx, Tx = h.Tx }).OrderBy(h => h.Start).ToList(),
                 Days = d.Days.Select(h => new UsageBucket { Start = h.Start, Rx = h.Rx, Tx = h.Tx }).OrderBy(h => h.Start).ToList()
             };

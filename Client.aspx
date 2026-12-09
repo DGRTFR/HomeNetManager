@@ -88,7 +88,35 @@
                 <% } %>
             </fieldset>
         </div>
-    </div>
+            <fieldset class="wd-group" style="margin-top:8px">
+            <legend>Interfaces de l'appareil</legend>
+            <p class="wd-note" style="margin:0 0 12px">Rapproche ici les adresses MAC qui appartiennent au même appareil (carte Wi-Fi et Ethernet, ancienne adresse privée…). Elles n'apparaissent plus qu'une fois, sous cette fiche.</p>
+            <% if (C.Members.Count > 0) { %>
+            <table class="wd-table" style="margin-bottom:14px">
+                <thead><tr><th style="width:24px"></th><th>Adresse MAC</th><th>Adresse IP</th><th>Connexion</th><th>Nom d'hôte</th><th></th></tr></thead>
+                <tbody>
+                <% foreach (NetworkClient m in C.Members) { %>
+                <tr class="<%= m.Online ? "" : "dim" %>">
+                    <td><%= Led(m.Online, m.Online ? "En ligne" : "Hors ligne") %></td>
+                    <td class="mono"><%= H(m.Mac) %><%= m.Mac == C.Mac ? " " + Badge("principale", "grey") : "" %></td>
+                    <td class="mono"><%= H(m.Ip) %></td>
+                    <td><%= H(m.Connection) %></td>
+                    <td><%= H(m.HostName) %></td>
+                    <td class="actions"><% if (m.Mac != C.Mac) { %><button type="submit" class="wd-btn" name="unmerge" value="<%= A(m.Mac) %>" data-confirm="Détacher <%= A(m.Mac) %> de cette fiche ? Elle redeviendra un appareil séparé.">Détacher</button><% } %></td>
+                </tr>
+                <% } %>
+                </tbody>
+            </table>
+            <% } %>
+            <div class="wd-form">
+                <label for="ddlMerge">Rattacher</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <asp:DropDownList ID="ddlMerge" runat="server" style="flex:1;min-width:240px" />
+                    <asp:LinkButton ID="btnMerge" runat="server" CssClass="wd-btn" OnClick="Merge_Click" data-confirm="Rattacher cet appareil à la fiche actuelle ? Sa fiche d'inventaire sera fusionnée avec celle-ci."><svg aria-hidden="true"><use href="#i-add"/></svg>Rattacher</asp:LinkButton>
+                </div>
+            </div>
+        </fieldset>
+</div>
 
     <div class="wd-tabpage" id="tab-dhcp">
         <asp:Panel ID="pnlDhcpOff" runat="server" CssClass="wd-empty">Le serveur DHCP n'est pas joignable ou est désactivé.</asp:Panel>

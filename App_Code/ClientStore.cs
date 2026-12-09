@@ -17,6 +17,11 @@ public class ClientInfo
     public DateTime FirstSeen { get; set; }
     public DateTime LastSeen { get; set; }
     public string LastIp { get; set; }
+    [XmlArray("Aliases")]
+    [XmlArrayItem("Mac")]
+    public List<string> Aliases { get; set; }
+
+    public ClientInfo() { Aliases = new List<string>(); }
 }
 
 [XmlRoot("Inventaire")]
@@ -106,6 +111,66 @@ public static class ClientStore
         }
     }
 
+    public static ClientInfo OwnerOf(string mac)
+    {
+        string m = NetTools.NormalizeMac(mac);
+        lock (Sync) return Load().Items.FirstOrDefault(i => i.Aliases != null && i.Aliases.Contains(m));
+    }
+
+    public static void Merge(string primaryMac, string otherMac)
+    {
+        string p = NetTools.NormalizeMac(primaryMac);
+        string o = NetTools.NormalizeMac(otherMac);
+        if (p.Length == 0 || o.Length == 0 || p == o) throw new ArgumentException("Choisis deux appareils différents");
+        lock (Sync)
+        {
+            ClientInventory inv = Load();
+            ClientInfo primary = inv.Items.FirstOrDefault(i => i.Mac == p);
+            if (primary == null)
+            {
+                primary = new ClientInfo { Mac = p, FirstSeen = DateTime.Now };
+                inv.Items.Add(primary);
+            }
+            if (primary.Aliases == null) primary.Aliases = new List<string>();
+            ClientInfo other = inv.Items.FirstOrDefault(i => i.Mac == o);
+            foreach (ClientInfo i in inv.Items.Where(x => x != primary && x.Aliases != null && x.Aliases.Contains(o)).ToList())
+                i.Aliases.Remove(o);
+            if (!primary.Aliases.Contains(o)) primary.Aliases.Add(o);
+            if (other != null)
+            {
+                foreach (string a in other.Aliases ?? new List<string>())
+                    if (a != p && !primary.Aliases.Contains(a)) primary.Aliases.Add(a);
+                if (string.IsNullOrEmpty(primary.FriendlyName)) primary.FriendlyName = other.FriendlyName;
+                if (string.IsNullOrEmpty(primary.Owner)) primary.Owner = other.Owner;
+                if (string.IsNullOrEmpty(primary.Category)) primary.Category = other.Category;
+                if (string.IsNullOrEmpty(primary.Location)) primary.Location = other.Location;
+                if (!string.IsNullOrEmpty(other.Notes) && (primary.Notes ?? "").IndexOf(other.Notes, StringComparison.Ordinal) < 0)
+                    primary.Notes = string.IsNullOrEmpty(primary.Notes) ? other.Notes : primary.Notes + Environment.NewLine + other.Notes;
+                primary.Approved = primary.Approved || other.Approved;
+                if (other.FirstSeen > DateTime.MinValue && (primary.FirstSeen == DateTime.MinValue || other.FirstSeen < primary.FirstSeen)) primary.FirstSeen = other.FirstSeen;
+                if (other.LastSeen > primary.LastSeen) primary.LastSeen = other.LastSeen;
+                inv.Items.Remove(other);
+            }
+            primary.Aliases.Remove(p);
+            Save();
+        }
+    }
+
+    public static void Unmerge(string primaryMac, string aliasMac)
+    {
+        string p = NetTools.NormalizeMac(primaryMac);
+        string a = NetTools.NormalizeMac(aliasMac);
+        lock (Sync)
+        {
+            ClientInventory inv = Load();
+            ClientInfo primary = inv.Items.FirstOrDefault(i => i.Mac == p);
+            if (primary == null || primary.Aliases == null || !primary.Aliases.Remove(a)) return;
+            if (!inv.Items.Any(i => i.Mac == a))
+                inv.Items.Add(new ClientInfo { Mac = a, FirstSeen = DateTime.Now, Approved = primary.Approved });
+            Save();
+        }
+    }
+
     public static void Touch(IEnumerable<NetworkClient> seen)
     {
         lock (Sync)
@@ -113,9 +178,10 @@ public static class ClientStore
             ClientInventory inv = Load();
             bool changed = false;
             DateTime now = DateTime.Now;
+            HashSet<string> aliases = new HashSet<string>(inv.Items.Where(x => x.Aliases != null).SelectMany(x => x.Aliases));
             foreach (NetworkClient c in seen)
             {
-                if (c.Mac.Length == 0 || !c.Online) continue;
+                if (c.Mac.Length == 0 || !c.Online || aliases.Contains(c.Mac)) continue;
                 ClientInfo i = inv.Items.FirstOrDefault(x => x.Mac == c.Mac);
                 if (i == null)
                 {
