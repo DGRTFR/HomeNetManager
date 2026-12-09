@@ -221,11 +221,11 @@ public partial class ClientPage : BasePage
             try
             {
                 string sync = AdGuardSync.Apply(C, info);
-                if (sync != null) message += " · " + sync;
+                if (sync != null) message += ". " + char.ToUpper(sync[0]) + sync.Substring(1);
             }
             catch (Exception ex)
             {
-                message += " · AdGuard non mis à jour : " + ex.Message;
+                message += ". AdGuard non mis à jour : " + ex.Message;
             }
         }
         Done(message, "general");

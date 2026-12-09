@@ -14,6 +14,7 @@ public partial class DefaultPage : BasePage
     protected List<DhcpScope> Scopes;
     protected string AgError, LbError, DhcpError;
     protected UsageBucket Usage;
+    protected List<KeyValuePair<string, List<NetworkClient>>> Rows = new List<KeyValuePair<string, List<NetworkClient>>>();
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -25,6 +26,13 @@ public partial class DefaultPage : BasePage
         Snap = ClientAggregator.GetSnapshot();
         OnlineCount = Snap.Clients.Count(c => c.Online);
         NewDevices = Snap.Clients.Where(c => c.Online && !c.Approved).ToList();
+        Func<IEnumerable<NetworkClient>, List<NetworkClient>> order = list => list
+            .Where(c => c.Online || (c.LastSeen.HasValue && c.LastSeen.Value > DateTime.Now.AddDays(-14)) || c.Reservation != null)
+            .OrderByDescending(c => c.Online).ThenBy(c => NetTools.IpKey(c.Ip)).ToList();
+        Rows.Clear();
+        Rows.Add(new KeyValuePair<string, List<NetworkClient>>("Filaire", order(Snap.Clients.Where(c => c.Livebox != null && !c.Livebox.Wifi))));
+        Rows.Add(new KeyValuePair<string, List<NetworkClient>>("Wi-Fi", order(Snap.Clients.Where(c => c.Livebox != null && c.Livebox.Wifi))));
+        Rows.Add(new KeyValuePair<string, List<NetworkClient>>("Autres", order(Snap.Clients.Where(c => c.Livebox == null))));
 
         if (AppConfig.AdGuardEnabled)
         {

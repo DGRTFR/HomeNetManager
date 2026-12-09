@@ -1,10 +1,10 @@
-﻿<%@ Page Title="Clients réseau" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Clients.aspx.cs" Inherits="ClientsPage" %>
+﻿<%@ Page Title="Appareils" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Clients.aspx.cs" Inherits="ClientsPage" %>
 <asp:Content ContentPlaceHolderID="RibbonTitle" runat="server">Clients réseau</asp:Content>
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <a class="wd-rb" href="Client.aspx?new=1"><svg aria-hidden="true"><use href="#i-add"/></svg><span>Nouvel<br />appareil</span></a>
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Export_Click" ToolTip="Exporter la liste au format CSV (Excel)"><svg aria-hidden="true"><use href="#i-export"/></svg><span>Exporter<br />CSV</span></asp:LinkButton>
+            <a class="wd-rb" href="Client.aspx?new=1"><svg aria-hidden="true"><use href="#i-add"/></svg><span>Nouvel appareil</span></a>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Export_Click" ToolTip="Exporter la liste au format CSV (Excel)"><svg aria-hidden="true"><use href="#i-export"/></svg><span>Exporter CSV</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Clients</div>
     </div>
@@ -67,7 +67,7 @@
                 <tr data-href="<%= url %>"
                     data-state="<%= c.Online ? "online" : "offline" %>"
                     data-valid="<%= c.Approved ? "yes" : "no" %>"
-                    data-src="<%= A(c.Sources.Replace(" · ", " ")) %><%= c.Reservation != null ? " reserved" : "" %><%= c.DnsBlocked ? " dnsblocked" : "" %>"
+                    data-src="<%= A(c.Sources.Replace(", ", " ")) %><%= c.Reservation != null ? " reserved" : "" %><%= c.DnsBlocked ? " dnsblocked" : "" %>"
                     data-cat="<%= c.Category.Length > 0 ? A(Slug(c.Category)) : "none" %>"
                     class="<%= c.Online ? "" : "dim" %> <%= c.DnsBlocked ? "blocked" : "" %>">
                     <td data-sort="<%= c.Online ? "0" : "1" %>"><%= Led(c.Online, c.Online ? "En ligne" : "Hors ligne") %></td>

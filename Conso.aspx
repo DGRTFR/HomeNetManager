@@ -6,14 +6,14 @@
 <p class="wd-note">Les compteurs sont lus sur l'interface WAN « <%= H(AppConfig.LiveboxWanInterface) %> » de la Livebox (clé <span class="mono">Livebox.WanInterface</span> du Web.config).</p></div></div>
 <% } else { %>
 <div class="wd-grid wd-cols-4" style="margin-bottom:12px">
-    <div class="wd-tile"><svg aria-hidden="true"><use href="#i-chart"/></svg><div><div class="val"><%= UsageService.Bytes(Today.Total) %></div><div class="lbl">aujourd'hui · ↓ <%= UsageService.Bytes(Today.Rx) %> ↑ <%= UsageService.Bytes(Today.Tx) %></div></div></div>
-    <div class="wd-tile"><svg aria-hidden="true"><use href="#i-chart"/></svg><div><div class="val"><%= UsageService.Bytes(ThisMonth.Total) %></div><div class="lbl"><%= ThisMonth.Start.ToString("MMMM yyyy", Fr) %> · ↓ <%= UsageService.Bytes(ThisMonth.Rx) %> ↑ <%= UsageService.Bytes(ThisMonth.Tx) %></div></div></div>
-    <div class="wd-tile"><svg aria-hidden="true"><use href="#i-log"/></svg><div><div class="val"><%= UsageService.Bytes(LastMonth.Total) %></div><div class="lbl"><%= LastMonth.Start.ToString("MMMM yyyy", Fr) %> · hier <%= UsageService.Bytes(Yesterday.Total) %></div></div></div>
+    <div class="wd-tile"><svg aria-hidden="true"><use href="#i-chart"/></svg><div><div class="val"><%= UsageService.Bytes(Today.Total) %></div><div class="lbl">aujourd'hui, ↓ <%= UsageService.Bytes(Today.Rx) %> ↑ <%= UsageService.Bytes(Today.Tx) %></div></div></div>
+    <div class="wd-tile"><svg aria-hidden="true"><use href="#i-chart"/></svg><div><div class="val"><%= UsageService.Bytes(ThisMonth.Total) %></div><div class="lbl"><%= ThisMonth.Start.ToString("MMMM yyyy", Fr) %>, ↓ <%= UsageService.Bytes(ThisMonth.Rx) %> ↑ <%= UsageService.Bytes(ThisMonth.Tx) %></div></div></div>
+    <div class="wd-tile"><svg aria-hidden="true"><use href="#i-log"/></svg><div><div class="val"><%= UsageService.Bytes(LastMonth.Total) %></div><div class="lbl"><%= LastMonth.Start.ToString("MMMM yyyy", Fr) %>, hier <%= UsageService.Bytes(Yesterday.Total) %></div></div></div>
     <div class="wd-tile"><svg aria-hidden="true"><use href="#i-ping"/></svg><div><div class="val" id="liveNow">–</div><div class="lbl" id="liveSub">débit actuel (↓ / ↑ Mbit/s)</div></div></div>
 </div>
 
 <div class="wd-window">
-    <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-ping"/></svg>Débit en direct<span class="right"><span class="wd-legend rx">Réception</span> <span class="wd-legend tx">Envoi</span> · <span id="liveStatus">moyenne glissante sur 10 s</span></span></div>
+    <div class="wd-window-title"><svg class="wd-ico16" aria-hidden="true"><use href="#i-ping"/></svg>Débit en direct<span class="right"><span class="wd-legend rx">Réception</span> <span class="wd-legend tx">Envoi</span><span id="liveStatus">moyenne glissante sur 10 s</span></span></div>
     <div class="wd-window-body">
         <svg id="liveChart" class="wd-live" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Débit Internet des 3 dernières minutes">
             <line x1="0" y1="35" x2="600" y2="35" class="grid" stroke="#7f8c9a" stroke-opacity=".25" /><line x1="0" y1="70" x2="600" y2="70" class="grid" stroke="#7f8c9a" stroke-opacity=".25" /><line x1="0" y1="105" x2="600" y2="105" class="grid" stroke="#7f8c9a" stroke-opacity=".25" />

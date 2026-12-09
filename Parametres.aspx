@@ -3,8 +3,8 @@
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Test_Click"><svg aria-hidden="true"><use href="#i-ping"/></svg><span>Tester les<br />connexions</span></asp:LinkButton>
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Backup_Click"><svg aria-hidden="true"><use href="#i-export"/></svg><span>Sauvegarder<br />l'inventaire</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Test_Click"><svg aria-hidden="true"><use href="#i-ping"/></svg><span>Tester les connexions</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Backup_Click"><svg aria-hidden="true"><use href="#i-export"/></svg><span>Sauvegarder l'inventaire</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Outils</div>
     </div>

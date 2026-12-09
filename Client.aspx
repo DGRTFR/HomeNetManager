@@ -3,17 +3,17 @@
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <a class="wd-rb" href="Clients.aspx"><svg aria-hidden="true"><use href="#i-back"/></svg><span>Retour<br />liste</span></a>
-            <asp:LinkButton ID="btnSave" runat="server" CssClass="wd-rb" OnClick="Save_Click" ToolTip="Enregistrer la fiche (inventaire local)"><svg aria-hidden="true"><use href="#i-save"/></svg><span>Enregistrer<br />&nbsp;</span></asp:LinkButton>
-            <asp:LinkButton ID="btnApprove" runat="server" CssClass="wd-rb" OnClick="Approve_Click"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Valider<br />l'appareil</span></asp:LinkButton>
-            <asp:LinkButton ID="btnForget" runat="server" CssClass="wd-rb danger" OnClick="Forget_Click" data-confirm="Supprimer cet appareil de l'inventaire local ? (DHCP, AdGuard et Livebox ne sont pas modifiés)"><svg aria-hidden="true"><use href="#i-delete"/></svg><span>Supprimer<br />la fiche</span></asp:LinkButton>
+            <a class="wd-rb" href="Clients.aspx"><svg aria-hidden="true"><use href="#i-back"/></svg><span>Retour liste</span></a>
+            <asp:LinkButton ID="btnSave" runat="server" CssClass="wd-rb" OnClick="Save_Click" ToolTip="Enregistrer la fiche (inventaire local)"><svg aria-hidden="true"><use href="#i-save"/></svg><span>Enregistrer</span></asp:LinkButton>
+            <asp:LinkButton ID="btnApprove" runat="server" CssClass="wd-rb" OnClick="Approve_Click"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Valider l'appareil</span></asp:LinkButton>
+            <asp:LinkButton ID="btnForget" runat="server" CssClass="wd-rb danger" OnClick="Forget_Click" data-confirm="Supprimer cet appareil de l'inventaire local ? (DHCP, AdGuard et Livebox ne sont pas modifiés)"><svg aria-hidden="true"><use href="#i-delete"/></svg><span>Supprimer la fiche</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Fiche</div>
     </div>
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <asp:LinkButton ID="btnPing" runat="server" CssClass="wd-rb" OnClick="Ping_Click"><svg aria-hidden="true"><use href="#i-ping"/></svg><span>Ping<br />&nbsp;</span></asp:LinkButton>
-            <asp:LinkButton ID="btnWake" runat="server" CssClass="wd-rb" OnClick="Wake_Click" ToolTip="Envoyer un paquet magique Wake-on-LAN"><svg aria-hidden="true"><use href="#i-wake"/></svg><span>Réveiller<br />(WoL)</span></asp:LinkButton>
+            <asp:LinkButton ID="btnPing" runat="server" CssClass="wd-rb" OnClick="Ping_Click"><svg aria-hidden="true"><use href="#i-ping"/></svg><span>Ping</span></asp:LinkButton>
+            <asp:LinkButton ID="btnWake" runat="server" CssClass="wd-rb" OnClick="Wake_Click" ToolTip="Envoyer un paquet magique Wake-on-LAN"><svg aria-hidden="true"><use href="#i-wake"/></svg><span>Réveiller (WoL)</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Outils</div>
     </div>
@@ -23,10 +23,8 @@
 
 <div class="wd-window">
     <div class="wd-identity">
-        <svg aria-hidden="true"><use href="#i-users"/></svg>
-        <div style="flex:1">
-            <h2><%= H(C.DisplayName) %> <%= Led(C.Online, C.Online ? "En ligne" : "Hors ligne") %></h2>
-            <div class="sub"><%= H(C.Mac) %><%= C.Ip.Length > 0 ? " · " + H(C.Ip) : "" %><%= C.HostName.Length > 0 ? " · " + H(C.HostName) : "" %></div>
+        <div style="flex:1;min-width:240px">
+            <div class="sub" style="font-size:13.5px;color:var(--ink-soft)"><%= Led(C.Online, C.Online ? "En ligne" : "Hors ligne") %>&ensp;<%= H(C.Mac) %><%= C.Ip.Length > 0 ? "&ensp;" + H(C.Ip) : "" %><%= C.HostName.Length > 0 ? "&ensp;" + H(C.HostName) : "" %></div>
         </div>
         <div>
             <%= C.Online ? Badge("En ligne", "ok") : Badge("Hors ligne " + NetTools.Ago(C.LastSeen), "grey") %>

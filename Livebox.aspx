@@ -3,17 +3,17 @@
 <asp:Content ContentPlaceHolderID="Ribbon" runat="server">
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Wifi_Click" CommandArgument="on"><svg aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi<br />activé</span></asp:LinkButton>
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Wifi_Click" CommandArgument="off" data-confirm="Couper le Wi-Fi de la Livebox ? Les appareils sans fil seront déconnectés."><svg aria-hidden="true"><use href="#i-ban"/></svg><span>Wi-Fi<br />coupé</span></asp:LinkButton>
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Guest_Click" CommandArgument="on"><svg aria-hidden="true"><use href="#i-users"/></svg><span>Wi-Fi invité<br />activé</span></asp:LinkButton>
-            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Guest_Click" CommandArgument="off"><svg aria-hidden="true"><use href="#i-ban"/></svg><span>Wi-Fi invité<br />coupé</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Wifi_Click" CommandArgument="on"><svg aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi activé</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Wifi_Click" CommandArgument="off" data-confirm="Couper le Wi-Fi de la Livebox ? Les appareils sans fil seront déconnectés."><svg aria-hidden="true"><use href="#i-ban"/></svg><span>Wi-Fi coupé</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Guest_Click" CommandArgument="on"><svg aria-hidden="true"><use href="#i-users"/></svg><span>Wi-Fi invité activé</span></asp:LinkButton>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Guest_Click" CommandArgument="off"><svg aria-hidden="true"><use href="#i-ban"/></svg><span>Wi-Fi invité coupé</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Sans fil</div>
     </div>
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
-            <asp:LinkButton runat="server" CssClass="wd-rb danger" OnClick="Reboot_Click" data-confirm="Redémarrer la Livebox ? Internet sera coupé pendant 2 à 3 minutes."><svg aria-hidden="true"><use href="#i-power"/></svg><span>Redémarrer<br />la Livebox</span></asp:LinkButton>
-            <a class="wd-rb" href="<%= A(AppConfig.LiveboxUrl) %>" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-router"/></svg><span>Interface<br />Livebox</span></a>
+            <asp:LinkButton runat="server" CssClass="wd-rb danger" OnClick="Reboot_Click" data-confirm="Redémarrer la Livebox ? Internet sera coupé pendant 2 à 3 minutes."><svg aria-hidden="true"><use href="#i-power"/></svg><span>Redémarrer la Livebox</span></asp:LinkButton>
+            <a class="wd-rb" href="<%= A(AppConfig.LiveboxUrl) %>" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-router"/></svg><span>Interface Livebox</span></a>
         </div>
         <div class="wd-rgroup-label">Système</div>
     </div>

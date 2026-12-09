@@ -64,7 +64,7 @@ public class NetworkClient
             if (Lease != null || Reservation != null) s.Add("DHCP");
             if (AdGuard != null || !string.IsNullOrEmpty(AdGuardAutoName) || DnsQueries > 0) s.Add("DNS");
             if (Livebox != null) s.Add("Livebox");
-            return string.Join(" · ", s.ToArray());
+            return string.Join(", ", s.ToArray());
         }
     }
 
@@ -242,6 +242,7 @@ public static class ClientAggregator
 
         snap.Clients = byMac.Values.OrderBy(c => NetTools.IpKey(c.Ip)).ThenBy(c => c.DisplayName).ToList();
         try { ClientStore.Touch(snap.Clients); } catch { }
+        if (!snap.Errors.ContainsKey("AdGuard") && !snap.Errors.ContainsKey("DHCP")) AdGuardSync.ScheduleIpLink(snap);
         return snap;
     }
 }

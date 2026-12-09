@@ -48,28 +48,14 @@ public partial class SiteMaster : MasterPage, IAppMaster
         }
     }
 
-    protected void Page_PreRender(object sender, EventArgs e)
+    public string Current(string pages)
     {
-        NetworkSnapshot snap = AppCache.Peek<NetworkSnapshot>("hn:snapshot");
-        StringBuilder sb = new StringBuilder();
-        Cell(sb, snap, "DHCP", AppConfig.DhcpEnabled);
-        Cell(sb, snap, "AdGuard", AppConfig.AdGuardEnabled);
-        Cell(sb, snap, "Livebox", AppConfig.LiveboxEnabled);
-        litSources.Text = sb.ToString();
-        if (snap != null)
-        {
-            int online = 0;
-            foreach (NetworkClient c in snap.Clients) if (c.Online) online++;
-            litStatus.Text = HttpUtility.HtmlEncode(snap.Clients.Count + " appareil(s) connu(s), " + online + " en ligne · données lues à " + snap.Taken.ToString("HH:mm:ss"));
-        }
-        else
-        {
-            litStatus.Text = "Prêt";
-        }
+        return Active(pages).Length > 0 ? " aria-current=\"page\"" : "";
     }
 
-    static void Cell(StringBuilder sb, NetworkSnapshot snap, string name, bool enabled)
+    public string SourceLed(string name, bool enabled)
     {
+        NetworkSnapshot snap = AppCache.Peek<NetworkSnapshot>("hn:snapshot");
         string cls = "idle";
         string title = "Pas encore interrogé";
         if (!enabled) { cls = "off"; title = "Désactivé dans Web.config"; }
@@ -79,8 +65,29 @@ public partial class SiteMaster : MasterPage, IAppMaster
             if (snap.Errors.TryGetValue(name, out err)) { cls = "err"; title = err; }
             else { cls = "ok"; title = "Connecté"; }
         }
-        sb.Append("<span class=\"wd-sb-cell\" title=\"").Append(HttpUtility.HtmlAttributeEncode(title)).Append("\"><span class=\"wd-led ")
-          .Append(cls).Append("\"></span>").Append(name).Append("</span>");
+        return "<span class=\"wd-led " + cls + "\" title=\"" + HttpUtility.HtmlAttributeEncode(title) + "\"></span><span class=\"wd-visually-hidden\">, " + HttpUtility.HtmlEncode(title) + "</span>";
+    }
+
+    public string NewCount()
+    {
+        NetworkSnapshot snap = AppCache.Peek<NetworkSnapshot>("hn:snapshot");
+        if (snap == null) return "";
+        int n = snap.Clients.Count(c => c.Online && !c.Approved);
+        return n == 0 ? "" : "<span class=\"hn-count\" title=\"Appareils en ligne non validés\">" + n + "</span>";
+    }
+
+    protected void Page_PreRender(object sender, EventArgs e)
+    {
+        NetworkSnapshot snap = AppCache.Peek<NetworkSnapshot>("hn:snapshot");
+        if (snap != null)
+        {
+            int online = snap.Clients.Count(c => c.Online);
+            litStatus.Text = HttpUtility.HtmlEncode(online + " en ligne sur " + snap.Clients.Count + ", relu à " + snap.Taken.ToString("HH:mm"));
+        }
+        else
+        {
+            litStatus.Text = "";
+        }
     }
 
     protected void btnRefresh_Click(object sender, EventArgs e)

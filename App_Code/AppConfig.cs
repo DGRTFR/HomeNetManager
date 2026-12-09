@@ -35,6 +35,7 @@ public static class AppConfig
     public static bool AdGuardEnabled { get { return B("AdGuard.Enabled", true); } }
     public static string AdGuardUrl { get { return S("AdGuard.Url", "http://192.168.1.2:3000").TrimEnd('/'); } }
     public static string AdGuardUser { get { return S("AdGuard.User", "admin"); } }
+    public static bool AdGuardLinkIp { get { return B("AdGuard.LinkIp", true); } }
     public static string AdGuardPassword { get { return S("AdGuard.Password", ""); } }
 
     public static bool LiveboxEnabled { get { return B("Livebox.Enabled", true); } }
