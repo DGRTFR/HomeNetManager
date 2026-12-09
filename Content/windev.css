@@ -21,10 +21,16 @@
     --muted: light-dark(#5f6a66, #8e9995);
     --faint: light-dark(#8b9591, #66716d);
 
-    --cable-dhcp: light-dark(#2d8455, #4fbf82);
-    --cable-dns: light-dark(#2b5fae, #6d9ef0);
-    --cable-wan: light-dark(#c5611b, #f08f45);
+    --blue: light-dark(#2b5fae, #6d9ef0);
+    --green: light-dark(#2d8455, #4fbf82);
+    --orange: light-dark(#c5611b, #f08f45);
+    --cable-dhcp: var(--blue);
+    --cable-dns: var(--green);
+    --cable-wan: var(--orange);
     --cable-local: light-dark(#80624a, #b8957a);
+    --link: var(--blue);
+    --series-rx: var(--blue);
+    --series-tx: var(--orange);
 
     --action: light-dark(#18211f, #e1e6e3);
     --action-ink: light-dark(#f6f7f5, #15191c);
@@ -35,7 +41,7 @@
     --pos-wash: light-dark(#dcefe3, rgb(87 201 139 / .13));
     --neg-wash: light-dark(#f6e0dc, rgb(255 138 125 / .13));
     --warn-wash: light-dark(#f4ead2, rgb(232 183 79 / .13));
-    --dns-wash: light-dark(#dfe7f4, rgb(109 158 240 / .14));
+    --blue-wash: light-dark(#dfe7f4, rgb(109 158 240 / .14));
     --row-hover: light-dark(#e9ecea, #20272b);
     --selected: light-dark(#d6e1f2, #223047);
 
@@ -46,7 +52,17 @@
 
     --metal: light-dark(#2a3134, #283035);
     --metal-edge: light-dark(#3a4246, #39434a);
-    --port: light-dark(#121618, #0b0e10);
+    --port: light-dark(#161b1d, #0b0e10);
+    --plug-body: light-dark(#f1f4f3, #3b454a);
+    --plug-edge: light-dark(#8e9894, #66727a);
+    --bay: light-dark(#d4d9d7, #252c31);
+    --bay-edge: light-dark(#bfc6c3, #333c42);
+    --bay-ink: light-dark(#1d2523, #e8ecea);
+    --bay-soft: light-dark(#38423f, #c8d0cc);
+    --bay-muted: light-dark(#5b6662, #98a39f);
+    --bay-off: light-dark(#8c9692, #6f7a76);
+    --bay-hover: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .06));
+    --bay-rule: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .08));
 
     --sans: "Barlow", "Segoe UI", system-ui, sans-serif;
     --cond: "Barlow Semi Condensed", "Barlow", "Segoe UI", system-ui, sans-serif;
@@ -54,7 +70,7 @@
     --r-panel: 8px;
     --r-control: 5px;
 
-    accent-color: var(--cable-dns);
+    accent-color: var(--blue);
     scrollbar-color: var(--line-strong) transparent;
 
     &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
@@ -75,7 +91,7 @@ body {
 
 form { min-height: 100vh; }
 
-a { color: var(--cable-dns); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
@@ -166,32 +182,7 @@ a:hover { text-decoration-thickness: 2px; }
     text-align: center;
 }
 
-.hn-jack {
-    position: relative;
-    width: 18px;
-    height: 14px;
-    flex: none;
-    border-radius: 2px;
-    background: var(--metal);
-}
-.hn-jack::before {
-    content: "";
-    position: absolute;
-    inset: 3px 4px 2px;
-    background: var(--port);
-    border-radius: 1px;
-}
-.hn-jack::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: -5px;
-    width: 4px;
-    height: 7px;
-    margin-left: -2px;
-    background: var(--cable);
-    border-radius: 0 0 2px 2px;
-}
+.hn-link .hn-plug { width: 22px; height: 22px; flex: none; margin: -2px -2px -2px -2px; color: var(--cable); }
 .cable-dhcp { --cable: var(--cable-dhcp); }
 .cable-dns { --cable: var(--cable-dns); }
 .cable-wan { --cable: var(--cable-wan); }
@@ -255,7 +246,7 @@ a:hover { text-decoration-thickness: 2px; }
     border: 1px solid;
 }
 .wd-msg svg { width: 18px; height: 18px; flex: none; }
-.wd-msg.ok { background: var(--dns-wash); border-color: color-mix(in srgb, var(--cable-dns) 35%, transparent); }
+.wd-msg.ok { background: var(--blue-wash); border-color: color-mix(in srgb, var(--blue) 35%, transparent); }
 .wd-msg.err { background: var(--neg-wash); border-color: color-mix(in srgb, var(--neg) 40%, transparent); color: var(--ink); }
 .wd-msg.err svg { color: var(--neg); }
 .wd-msg span { flex: 1; }
@@ -510,7 +501,7 @@ table.wd-table td.actions .wd-btn { height: 28px; padding: 0 10px; }
 .wd-badge.new { background: var(--warn-wash); color: var(--warn); }
 .wd-badge.ok { background: var(--pos-wash); color: var(--pos); }
 .wd-badge.err { background: var(--neg-wash); color: var(--neg); }
-.wd-badge.info { background: var(--dns-wash); color: var(--cable-dns); }
+.wd-badge.info { background: var(--blue-wash); color: var(--blue); }
 .wd-badge.grey { background: var(--sunken); color: var(--muted); }
 
 .wd-led {
@@ -571,7 +562,7 @@ table.wd-table td.actions .wd-btn { height: 28px; padding: 0 10px; }
 .wd-kv dd { margin: 0; overflow-wrap: anywhere; }
 
 .wd-gauge { height: 6px; min-width: 90px; border-radius: 3px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
-.wd-gauge > div { height: 100%; border-radius: 3px; background: var(--cable-dhcp); }
+.wd-gauge > div { height: 100%; border-radius: 3px; background: var(--blue); }
 .wd-gauge.warn > div { background: var(--warn); }
 .wd-gauge.crit > div { background: var(--neg); }
 
@@ -619,36 +610,43 @@ dialog.wd-msgbox h1 { margin: 0; font: 600 20px/1.2 var(--cond); }
 .wd-msgbox .wd-btn { min-width: 88px; }
 
 .wd-legend { display: inline-flex; align-items: center; gap: 6px; }
-.wd-legend::before { content: ""; width: 12px; height: 3px; border-radius: 2px; background: var(--cable-dns); }
-.wd-legend.tx::before { background: var(--cable-wan); }
+.wd-legend::before { content: ""; width: 12px; height: 3px; border-radius: 2px; background: var(--series-rx); }
+.wd-legend.tx::before { background: var(--series-tx); }
 
 .wd-live { display: block; width: 100%; height: 170px; background: var(--sunken); border-radius: var(--r-control); }
 .wd-live .grid { stroke: var(--line); stroke-opacity: 1; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .wd-live polyline { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.wd-live polyline.rx { stroke: var(--cable-dns); }
-.wd-live polyline.tx { stroke: var(--cable-wan); }
+.wd-live polyline.rx { stroke: var(--series-rx); }
+.wd-live polyline.tx { stroke: var(--series-tx); }
 .wd-live-scale { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: 12.5px; }
 
 .wd-bars { display: flex; align-items: stretch; gap: 3px; height: 200px; padding-bottom: 20px; }
 .wd-bar { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-width: 5px; }
 .wd-bar .stack { display: flex; flex-direction: column; min-height: 1px; border-radius: 2px 2px 0 0; overflow: hidden; }
 .wd-bar .stack span { display: block; }
-.wd-bar .rx { background: var(--cable-dns); }
-.wd-bar .tx { background: var(--cable-wan); }
+.wd-bar .rx { background: var(--series-rx); }
+.wd-bar .tx { background: var(--series-tx); }
 .wd-bar:hover .stack { outline: 2px solid var(--ink); outline-offset: 1px; }
 .wd-bar .lbl { position: absolute; bottom: -19px; inset-inline: -4px; text-align: center; color: var(--faint); font-size: 11px; }
 .wd-bar.current .lbl { color: var(--ink); font-weight: 600; }
 
-.hn-bay { margin-bottom: 18px; padding: 18px 20px 20px; background: var(--metal); border-radius: var(--r-panel); color: #d9dfdc; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06); }
+.hn-bay {
+    margin-bottom: 18px;
+    padding: 18px 20px 20px;
+    color: var(--bay-soft);
+    background: linear-gradient(var(--bay-edge), var(--bay-edge)) top / 100% 1px no-repeat, var(--bay);
+    border: 1px solid var(--bay-edge);
+    border-radius: var(--r-panel);
+}
 .hn-bay-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin-bottom: 16px; }
-.hn-bay-head h2 { margin: 0; font: 600 21px/1.2 var(--cond); color: #f2f5f3; }
-.hn-bay-head p { margin: 0; color: #9aa6a1; font-size: 13.5px; }
-.hn-topology { display: flex; flex-wrap: wrap; align-items: center; margin-inline-start: auto; font-size: 13px; color: #b7c1bc; }
+.hn-bay-head h2 { margin: 0; font: 600 21px/1.2 var(--cond); color: var(--bay-ink); }
+.hn-bay-head p { margin: 0; color: var(--bay-muted); font-size: 13.5px; }
+.hn-topology { display: flex; flex-wrap: wrap; align-items: center; margin-inline-start: auto; font-size: 13px; color: var(--bay-soft); }
 .hn-topology span { display: inline-flex; align-items: center; gap: 7px; }
 .hn-topology .wire { width: 34px; height: 3px; margin: 0 8px; border-radius: 2px; background: var(--cable); }
 .hn-bay-rows { display: grid; gap: 14px; }
 .hn-bay-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: start; }
-.hn-bay-row > p { margin: 14px 0 0; color: #9aa6a1; font-size: 13px; }
+.hn-bay-row > p { margin: 14px 0 0; color: var(--bay-muted); font-size: 13px; }
 .hn-ports { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px 8px; }
 .hn-port {
     display: flex;
@@ -657,20 +655,20 @@ dialog.wd-msgbox h1 { margin: 0; font: 600 20px/1.2 var(--cond); }
     gap: 5px;
     padding: 6px 2px 4px;
     border-radius: 5px;
-    color: #c8d0cc;
+    color: var(--bay-soft);
     text-decoration: none;
     font-size: 12.5px;
     line-height: 1.2;
 }
-.hn-port:hover { background: rgb(255 255 255 / .06); text-decoration: none; }
-.hn-port:focus-visible { outline-color: #8fb6f5; }
+.hn-port:hover { background: var(--bay-hover); text-decoration: none; }
+
 .hn-port-socket {
     position: relative;
     width: 44px;
     height: 34px;
     background: var(--port);
     border-radius: 3px;
-    box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgb(255 255 255 / .07);
+    box-shadow: inset 0 0 0 1px #000, 0 1px 0 light-dark(rgb(255 255 255 / .7), rgb(255 255 255 / .07));
 }
 .hn-port-socket::before {
     content: "";
@@ -679,7 +677,7 @@ dialog.wd-msgbox h1 { margin: 0; font: 600 20px/1.2 var(--cond); }
     right: 14px;
     bottom: 0;
     height: 7px;
-    background: var(--metal);
+    background: var(--bay);
     border-radius: 1px 1px 0 0;
 }
 .hn-port-socket::after {
@@ -696,8 +694,8 @@ dialog.wd-msgbox h1 { margin: 0; font: 600 20px/1.2 var(--cond); }
 .hn-port.new .hn-port-socket::after { background: var(--led-idle); box-shadow: 0 0 6px var(--led-idle); }
 .hn-port.on .hn-port-socket { box-shadow: inset 0 0 0 1px #000, inset 0 -4px 0 var(--cable, transparent), 0 1px 0 rgb(255 255 255 / .07); }
 .hn-port-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hn-port:not(.on) .hn-port-name { color: #6f7a76; }
-.hn-bay-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .08); color: #9aa6a1; font-size: 12.5px; }
+.hn-port:not(.on) .hn-port-name { color: var(--bay-off); }
+.hn-bay-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--bay-rule); color: var(--bay-muted); font-size: 12.5px; }
 .hn-bay-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .hn-bay-legend i { width: 6px; height: 6px; border-radius: 50%; }
 
