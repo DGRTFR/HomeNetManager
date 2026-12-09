@@ -33,6 +33,20 @@ public class BasePage : Page
         }
     }
 
+    protected bool Redirected { get; private set; }
+
+    protected void RedirectTo(string url)
+    {
+        Redirected = true;
+        Response.Redirect(url, false);
+        Context.ApplicationInstance.CompleteRequest();
+    }
+
+    protected override void Render(System.Web.UI.HtmlTextWriter writer)
+    {
+        if (!Redirected) base.Render(writer);
+    }
+
     protected void Flash(string message)
     {
         HttpCookie c = new HttpCookie("hn_flash", HttpUtility.UrlEncode(message));

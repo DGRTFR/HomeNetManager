@@ -4,6 +4,7 @@
     <div class="wd-rgroup">
         <div class="wd-rgroup-items">
             <a class="wd-rb" href="Client.aspx?new=1"><svg aria-hidden="true"><use href="#i-add"/></svg><span>Nouvel appareil</span></a>
+            <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="SyncNames_Click" ToolTip="Appliquer les noms des fiches aux clients AdGuard et aux appareils de la Livebox" data-confirm="Appliquer le nom de chaque fiche nommée à AdGuard (client créé si besoin) et à la Livebox ?"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span>Synchroniser les noms</span></asp:LinkButton>
             <asp:LinkButton runat="server" CssClass="wd-rb" OnClick="Export_Click" ToolTip="Exporter la liste au format CSV (Excel)"><svg aria-hidden="true"><use href="#i-export"/></svg><span>Exporter CSV</span></asp:LinkButton>
         </div>
         <div class="wd-rgroup-label">Clients</div>

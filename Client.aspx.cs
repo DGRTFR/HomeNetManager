@@ -30,7 +30,7 @@ public partial class ClientPage : BasePage
         isNew = Q("new") == "1" && CurrentMac.Length == 0;
         if (!IsPostBack)
         {
-            if (!isNew && CurrentMac.Length == 0) { Response.Redirect("Clients.aspx", false); Context.ApplicationInstance.CompleteRequest(); return; }
+            if (!isNew && CurrentMac.Length == 0) { RedirectTo("Clients.aspx"); return; }
             hfTab.Value = string.IsNullOrEmpty(Q("tab")) ? "general" : Q("tab");
             Reload();
             BindAll();
@@ -204,8 +204,7 @@ public partial class ClientPage : BasePage
     {
         AppCache.Invalidate("hn:snapshot");
         Flash(message);
-        Response.Redirect("Client.aspx?mac=" + U(CurrentMac) + "&tab=" + tab, false);
-        Context.ApplicationInstance.CompleteRequest();
+        RedirectTo("Client.aspx?mac=" + U(CurrentMac) + "&tab=" + tab);
     }
 
     ClientInfo CollectInfo()
@@ -233,19 +232,9 @@ public partial class ClientPage : BasePage
         ClientInfo info = CollectInfo();
         if (!Act(delegate { ClientStore.Upsert(info); }, null)) return;
         string message = "Fiche enregistrée";
-        if (pnlAg.Visible || isNew)
-        {
-            if (C.Mac.Length == 0) C.Mac = CurrentMac;
-            try
-            {
-                string sync = AdGuardSync.Apply(C, info);
-                if (sync != null) message += ". " + char.ToUpper(sync[0]) + sync.Substring(1);
-            }
-            catch (Exception ex)
-            {
-                message += ". AdGuard non mis à jour : " + ex.Message;
-            }
-        }
+        if (C.Mac.Length == 0) C.Mac = CurrentMac;
+        foreach (string part in NameSync.Push(C, info))
+            message += ". " + char.ToUpper(part[0]) + part.Substring(1);
         Done(message, "general");
     }
 
@@ -270,8 +259,7 @@ public partial class ClientPage : BasePage
         {
             AppCache.Invalidate("hn:snapshot");
             Flash("Fiche supprimée de l'inventaire");
-            Response.Redirect("Clients.aspx", false);
-            Context.ApplicationInstance.CompleteRequest();
+            RedirectTo("Clients.aspx");
         }
     }
 

@@ -61,7 +61,7 @@
                     <label></label>
                     <asp:CheckBox ID="chkApproved" runat="server" CssClass="wd-check" Text="Appareil validé (connu et autorisé)" />
                     <label></label>
-                    <span class="wd-note" style="margin:0">Le nom et la catégorie sont aussi appliqués au client AdGuard de l'appareil (créé s'il n'existe pas).</span>
+                    <span class="wd-note" style="margin:0">Le nom est aussi appliqué sur la Livebox et au client AdGuard de l'appareil (créé s'il n'existe pas, avec la catégorie en étiquette).</span>
                     <label for="txtNotes">Notes</label>
                     <asp:TextBox ID="txtNotes" runat="server" TextMode="MultiLine" Rows="4" />
                 </div>

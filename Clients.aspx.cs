@@ -38,6 +38,16 @@ public partial class ClientsPage : BasePage
         return s;
     }
 
+    protected void SyncNames_Click(object sender, EventArgs e)
+    {
+        string message = null;
+        if (Act(delegate { message = NameSync.PushAll(); }, null))
+        {
+            Flash(message);
+            RedirectTo("Clients.aspx");
+        }
+    }
+
     protected void Export_Click(object sender, EventArgs e)
     {
         StringBuilder sb = new StringBuilder();
